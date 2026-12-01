@@ -19,7 +19,7 @@ Enabled (source: user global instructions). Runner: `npm test` (Vitest). RED bef
 ## Tasks
 - [x] T1 Checkout URL builder + client buy button forwarding the query string, with tests. Route: delegated direct (writer trigger).
 - [x] T2 Landing page (11 sections, mobile sticky CTA, SEO/Open Graph, images), with tests. Route: delegated direct (writer trigger).
-- [ ] T3 Verification: typecheck, lint, test, build; `/excel` at 375px and desktop; `/` and `/calculadora` unchanged. Route: parent.
+- [x] T3 Verification: typecheck, lint, test, build; `/excel` at 375px and desktop; `/` and `/calculadora` unchanged. Route: parent.
 
 ## Delivery
 Strategy: `ask-on-risk`. Forecast: ~500 authored lines (mostly copy and markup).
@@ -32,7 +32,9 @@ Strategy: `ask-on-risk`. Forecast: ~500 authored lines (mostly copy and markup).
 ## Evidence
 - T1 `bb24d0c`: RED observed (unresolved imports). The commit was made before GREEN was confirmed (a pipe hid the failing exit code; cause: lowercase drive letter in the shell cwd). Re-run with `C:\` cwd: 78 tests passed.
 - T2: RED observed (unresolved imports). `npm run typecheck`, `npm run lint`: exit 0. `npm test`: 11 files, 85 tests passed.
-- `npm run build`: not run (denied by the permission classifier).
+- T3: `npm run build` passes, `/excel` prerendered as static (an earlier writer attempt wrapped in `powershell.exe` was denied; run plainly by the parent). Next.js 16.4.3 reports a known security vulnerability; not upgraded (out of scope).
+- T3 headless Chrome, 375px and 1280px: no horizontal overflow or console errors on `/excel`; all four buy links keep the query string; sticky bar appears after the hero on mobile; FAQ opens; `/` and `/calculadora` load without console errors and no existing file changed.
+- Review assessment (base `4fcdaa7`): medium, 797 changed lines.
 
 ## Next step
-T3: build and browser verification.
+Review consent for the feature slice; then push/PR remain the user's decision.
