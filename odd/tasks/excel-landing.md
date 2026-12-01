@@ -1,0 +1,36 @@
+# Feature: excel-landing
+
+## Objective
+Add a sales landing page at `/excel` for the product "Calculadora de Ganancia Real para Choferes · KmNeto" sold through Hotmart.
+
+## Problem / why
+Paid traffic (Facebook/Instagram, mostly mobile) needs a dedicated sales page that forwards ad tracking parameters to the checkout.
+
+## Scope and constraints
+- Authorized: new files only (plus committing the provided images in `public/excel/`). No changes to existing pages, components or styles. No new dependencies.
+- Next.js 16 App Router + Tailwind v4. `next/image` for images.
+- Spanish (es-MX) copy verbatim from the request, centralized in `src/lib/i18n/excel.ts`.
+- Root layout declares `lang="es"` and cannot be modified: `lang="es-MX"` goes on the page wrapper.
+- Full spec: the user request in the originating session.
+
+## TDD
+Enabled (source: user global instructions). Runner: `npm test` (Vitest). RED before GREEN for the checkout URL logic and page behavior.
+
+## Tasks
+- [x] T1 Checkout URL builder + client buy button forwarding the query string, with tests. Route: delegated direct (writer trigger).
+- [ ] T2 Landing page (11 sections, mobile sticky CTA, SEO/Open Graph, images), with tests. Route: delegated direct (writer trigger).
+- [ ] T3 Verification: typecheck, lint, test, build; `/excel` at 375px and desktop; `/` and `/calculadora` unchanged. Route: parent.
+
+## Delivery
+Strategy: `ask-on-risk`. Forecast: ~500 authored lines (mostly copy and markup).
+
+## Acceptance criteria
+- Every buy button targets `https://pay.hotmart.com/S108751658K` and keeps incoming query parameters as-is.
+- Sticky bottom CTA on mobile only, after scrolling past the hero.
+- No horizontal scroll at 375px. Existing routes unaffected.
+
+## Evidence
+(pending)
+
+## Next step
+T1.
