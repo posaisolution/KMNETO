@@ -148,6 +148,13 @@ export const messages = {
     calcular: 'Calcular',
     limpiar: 'Limpiar',
   },
+  excelCta: {
+    title: 'Llévate esta calculadora en Excel',
+    description:
+      'Registra cada día, compara tus plataformas y mide tus metas de ganancia real. Funciona en tu celular y en tu computadora.',
+    note: 'Pago único, sin suscripción.',
+    button: 'Ver el Excel',
+  },
   resultados: {
     neto: 'Ganancia neta',
     netoPorViaje: 'Neto por viaje',

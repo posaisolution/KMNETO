@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { ExcelCta } from "@/components/excel/excel-cta";
 import { calcularPeriodo, EntradaPeriodo, ResultadoPeriodo } from "@/lib/calc";
 import { savePeriodoAction, updatePeriodoAction } from "@/lib/actions/periodos";
 import { messages } from "@/lib/i18n/messages";
@@ -394,6 +395,8 @@ export default function CalculadoraClient({
               fechaInicio={initialFechaInicio}
             />
           )}
+
+          {calculo && !showHistoryLink && <ExcelCta />}
         </div>
       </main>
     </div>

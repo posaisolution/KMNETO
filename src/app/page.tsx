@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ExcelCta } from "@/components/excel/excel-cta";
 import { messages } from "@/lib/i18n/messages";
 
 export default function Home() {
@@ -322,6 +323,12 @@ export default function Home() {
                 </details>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="px-5 pb-12">
+          <div className="reveal mx-auto max-w-xl">
+            <ExcelCta />
           </div>
         </section>
 
