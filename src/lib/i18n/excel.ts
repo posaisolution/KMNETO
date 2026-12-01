@@ -1,0 +1,160 @@
+/** Copy for the /excel sales landing page (es-MX). */
+export const excelMessages = {
+  seo: {
+    title: 'Calculadora de Ganancia Real para Choferes · KmNeto',
+    description:
+      'Descubre en 15 minutos cuánto te queda DE VERDAD después de gasolina, renta e imprevistos, y qué app y qué días te dejan más dinero.',
+    imageAlt: 'Calculadora de Ganancia Real de KmNeto',
+  },
+  cta: 'Quiero saber mi ganancia real · $149 MXN',
+  hero: {
+    label: 'PARA CHOFERES DE UBER · DiDi · inDrive',
+    title: 'La app te dice que ganas $152 por hora. En realidad ganas $58.',
+    note: 'Cifras de un chofer de ejemplo con auto rentado. Tus números dependen de tu ciudad, tu auto y tus horarios.',
+    subtitle:
+      'Descubre en 15 minutos cuánto te queda DE VERDAD después de gasolina, renta e imprevistos, y qué app y qué días te dejan más dinero.',
+    appPays: { label: 'LA APP TE PAGA', value: '$152/h' },
+    realEarnings: { label: 'REALMENTE GANAS', value: '$58/h' },
+    terms: 'Pago único · Sin suscripción · Garantía de 7 días',
+  },
+  problem: {
+    title: 'El problema',
+    body: 'Trabajas 10 o 12 horas, la app te enseña lo que cobraste y aun así no te alcanza. No es tu imaginación: la app no te dice cuánto te costó cobrarlo. Gasolina, renta, celular, la llanta que se ponchó… todo sale de lo mismo. Sin esos números estás manejando a ciegas.',
+    caption: 'El mes de ejemplo',
+    columns: { concept: 'Concepto', amount: 'Monto', share: 'Porcentaje' },
+    income: { concept: 'Lo que cobró', amount: '$39,150', share: '100%' },
+    costs: [
+      { concept: 'Gasolina', amount: '−$10,245', share: '26%' },
+      { concept: 'Renta del auto', amount: '−$11,200', share: '29%' },
+      { concept: 'Celular y fijos', amount: '−$276', share: '1%' },
+      { concept: 'Imprevistos, lavado, comidas', amount: '−$2,535', share: '6%' },
+    ],
+    profit: { concept: 'GANANCIA REAL', amount: '$14,894', share: '38%' },
+  },
+  learn: {
+    title: 'Lo que vas a saber',
+    items: [
+      'Tu ganancia real por día, semana y mes, ya libre de todos los gastos',
+      'Cuánto ganas de verdad por cada hora y por cada kilómetro',
+      'Qué app te conviene más: Uber, DiDi o inDrive, con tus propios números',
+      'Qué días de la semana te dejan más dinero y cuáles casi nada',
+      'A dónde se va cada peso: gasolina, renta, imprevistos',
+      'Cuánto te falta para tu meta semanal',
+    ],
+    imageAlt: 'Tablero de la calculadora en Excel con ingresos, gastos y ganancia real',
+    imageCaption: 'El tablero de tu calculadora: todo se calcula solo',
+  },
+  included: {
+    title: 'Qué incluye',
+    imageAlt: 'Portada del producto: Excel, guía PDF y bono',
+    items: [
+      {
+        title: 'Calculadora de Ganancia Real (Excel)',
+        description:
+          'Capturas tu día en 30 segundos y todo se calcula solo. Tablero con tarjetas, tablas y gráficas. Incluye una hoja hecha para el celular.',
+      },
+      {
+        title: 'Guía PDF "Tu Ganancia Real" (9 páginas)',
+        description:
+          '5 decisiones para ganar más por hora sin manejar más, con ejemplos en pesos y un plan de 14 días.',
+      },
+      {
+        title: 'Bono: Checklist de mantenimiento preventivo (PDF)',
+        description:
+          'Qué revisar cada día, semana y mes para que un imprevisto no se coma tu semana.',
+      },
+    ],
+  },
+  mobile: {
+    title: 'También en tu celular',
+    body: 'Captura tu día desde el celular con la app gratuita de Excel. Una hoja con botones grandes y tu ganancia de un vistazo.',
+    imageAlt: 'Hoja para celular de la calculadora con la ganancia del día, la semana y el mes',
+  },
+  steps: {
+    title: 'Cómo funciona',
+    items: [
+      'Llenas una sola vez los datos de tu auto: renta, rendimiento y precio de la gasolina.',
+      'Cada día que trabajas capturas horas, km y lo que te pagó la app.',
+      'Abres el Resumen y ves tu ganancia real, tu mejor app y tus mejores días.',
+    ],
+  },
+  audience: {
+    title: '¿Para quién es?',
+    yes: {
+      title: 'Es para',
+      items: [
+        'Choferes de apps que quieren saber cuánto ganan de verdad',
+        'Quienes rentan el auto o lo están pagando y sienten que trabajan para el dueño',
+        'Quienes manejan en dos apps y no saben cuál les conviene',
+      ],
+    },
+    no: {
+      title: 'No es para',
+      items: [
+        'Quien busca un truco para ganar dinero sin trabajar',
+        'Quien no está dispuesto a anotar su día (30 segundos) durante al menos dos semanas',
+      ],
+    },
+  },
+  price: {
+    title: '$149 MXN · pago único',
+    includes: [
+      'Calculadora de Ganancia Real (Excel)',
+      'Guía PDF "Tu Ganancia Real" (9 páginas)',
+      'Bono: Checklist de mantenimiento preventivo (PDF)',
+    ],
+    guaranteeTitle: 'Garantía de 7 días',
+    guarantee:
+      'Prueba la calculadora 7 días. Si en ese tiempo no descubres algo de tu ganancia que no sabías, pide tu reembolso desde Hotmart y te devolvemos el 100%.',
+  },
+  faq: {
+    title: 'Preguntas frecuentes',
+    items: [
+      {
+        question: '¿Necesito saber usar Excel?',
+        answer:
+          'No. Solo escribes en las celdas amarillas: fecha, app, horas, km y lo que te pagó. Todo lo demás se calcula solo, y las fórmulas están protegidas para que no se borren por error.',
+      },
+      {
+        question: '¿Lo puedo usar en el celular?',
+        answer:
+          'Sí. Con la app gratuita de Excel para Android o iPhone. Trae una hoja "Celular" con botones grandes para capturar tu día y ver tu ganancia de un vistazo.',
+      },
+      {
+        question: '¿Sirve si el auto es mío y no lo rento?',
+        answer:
+          'Sí. En la configuración eliges "Propio" y la renta deja de contarse. Puedes agregar el pago del auto y el seguro como gastos fijos.',
+      },
+      {
+        question: '¿Sirve para Uber, DiDi e inDrive?',
+        answer:
+          'Sí, y para cualquier otra app. Si trabajas en dos apps el mismo día, capturas una fila por cada una y la calculadora te dice cuál te paga mejor por hora.',
+      },
+      {
+        question: '¿Y si no sé cuánto gasto de gasolina?',
+        answer:
+          'La calculadora la estima con tus km, el rendimiento de tu auto y el precio del litro. Si prefieres, puedes capturar tus cargas reales.',
+      },
+      {
+        question: '¿Es un pago único?',
+        answer: 'Sí. Pagas una vez y los archivos son tuyos. No hay suscripción.',
+      },
+      {
+        question: '¿Cómo lo recibo?',
+        answer:
+          'En cuanto se confirma tu pago, Hotmart te da acceso para descargar los 3 archivos.',
+      },
+      {
+        question: '¿Y si no me sirve?',
+        answer: 'Tienes 7 días de garantía. Si no te sirve, pides tu reembolso desde Hotmart.',
+      },
+    ],
+  },
+  closing: { title: 'Deja de manejar a ciegas.' },
+  footer: {
+    copyright: '© 2026 Rigoberto Robledo Vazquez · KmNeto',
+    legal:
+      'Uber, DiDi e inDrive son marcas de sus respectivos dueños. Este producto no está afiliado ni respaldado por ellas. Este sitio no forma parte de Facebook ni de Meta Platforms, Inc. Los resultados dependen de cada persona; las cifras mostradas son de un ejemplo.',
+    back: 'Volver a KmNeto',
+  },
+} as const;

@@ -18,7 +18,7 @@ Enabled (source: user global instructions). Runner: `npm test` (Vitest). RED bef
 
 ## Tasks
 - [x] T1 Checkout URL builder + client buy button forwarding the query string, with tests. Route: delegated direct (writer trigger).
-- [ ] T2 Landing page (11 sections, mobile sticky CTA, SEO/Open Graph, images), with tests. Route: delegated direct (writer trigger).
+- [x] T2 Landing page (11 sections, mobile sticky CTA, SEO/Open Graph, images), with tests. Route: delegated direct (writer trigger).
 - [ ] T3 Verification: typecheck, lint, test, build; `/excel` at 375px and desktop; `/` and `/calculadora` unchanged. Route: parent.
 
 ## Delivery
@@ -30,7 +30,9 @@ Strategy: `ask-on-risk`. Forecast: ~500 authored lines (mostly copy and markup).
 - No horizontal scroll at 375px. Existing routes unaffected.
 
 ## Evidence
-(pending)
+- T1 `bb24d0c`: RED observed (unresolved imports). The commit was made before GREEN was confirmed (a pipe hid the failing exit code; cause: lowercase drive letter in the shell cwd). Re-run with `C:\` cwd: 78 tests passed.
+- T2: RED observed (unresolved imports). `npm run typecheck`, `npm run lint`: exit 0. `npm test`: 11 files, 85 tests passed.
+- `npm run build`: not run (denied by the permission classifier).
 
 ## Next step
-T1.
+T3: build and browser verification.

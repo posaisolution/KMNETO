@@ -1,0 +1,66 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+
+import { CHECKOUT_URL } from '@/lib/excel/checkout';
+
+import ExcelPage, { metadata } from './page';
+
+afterEach(cleanup);
+
+describe('/excel landing', () => {
+  it('shows the main promise and declares the Mexican Spanish locale', () => {
+    const { container } = render(<ExcelPage />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'La app te dice que ganas $152 por hora. En realidad ganas $58.',
+    );
+    expect(container.firstElementChild).toHaveAttribute('lang', 'es-MX');
+  });
+
+  it('renders the sections in the requested order', () => {
+    render(<ExcelPage />);
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'El problema',
+      'Lo que vas a saber',
+      'Qué incluye',
+      'También en tu celular',
+      'Cómo funciona',
+      '¿Para quién es?',
+      '$149 MXN · pago único',
+      'Preguntas frecuentes',
+      'Deja de manejar a ciegas.',
+    ]);
+  });
+
+  it('sends every buy button to the checkout', () => {
+    render(<ExcelPage />);
+
+    const buttons = screen.getAllByRole('link', { name: /quiero saber mi ganancia real/i });
+
+    expect(buttons).toHaveLength(3);
+    buttons.forEach((button) => expect(button).toHaveAttribute('href', CHECKOUT_URL));
+  });
+
+  it('shows the example month, the FAQ accordion, images and the way home', () => {
+    const { container } = render(<ExcelPage />);
+
+    expect(screen.getByRole('row', { name: /ganancia real \$14,894 38%/i })).toBeInTheDocument();
+    expect(container.querySelectorAll('details > summary')).toHaveLength(8);
+    expect(screen.getAllByRole('img')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'Volver a KmNeto' })).toHaveAttribute('href', '/');
+  });
+
+  it('exposes SEO and social metadata', () => {
+    expect(metadata.title).toBe('Calculadora de Ganancia Real para Choferes · KmNeto');
+    expect(metadata.description).toMatch(/cuánto te queda DE VERDAD/);
+    expect(metadata.openGraph).toMatchObject({
+      locale: 'es_MX',
+      images: [expect.objectContaining({ url: '/excel/portada.png' })],
+    });
+    expect(metadata.twitter).toMatchObject({
+      card: 'summary_large_image',
+      images: ['/excel/portada.png'],
+    });
+  });
+});
