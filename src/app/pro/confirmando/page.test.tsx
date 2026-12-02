@@ -19,7 +19,7 @@ describe('ConfirmandoPage', () => {
 
   it('redirects to login without a session', async () => {
     vi.mocked(auth).mockResolvedValue(null as never);
-    await expect(ConfirmandoPage()).rejects.toThrow('REDIRECT:/login');
+    await expect(ConfirmandoPage()).rejects.toThrow('REDIRECT:/login?next=%2Fpro%2Fconfirmando');
   });
 
   it('renders the polling panel with a session', async () => {

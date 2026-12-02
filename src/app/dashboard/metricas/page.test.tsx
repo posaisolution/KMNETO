@@ -52,7 +52,7 @@ describe('MetricasPage gating', () => {
 
   it('redirects to login without a session', async () => {
     authMock.mockResolvedValue(null as never);
-    await expect(MetricasPage()).rejects.toThrow('REDIRECT:/login');
+    await expect(MetricasPage()).rejects.toThrow('REDIRECT:/login?next=%2Fdashboard%2Fmetricas');
     expect(findMany).not.toHaveBeenCalled();
   });
 });

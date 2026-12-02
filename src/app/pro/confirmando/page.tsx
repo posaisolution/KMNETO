@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 // Page-level redirect (not the proxy matcher): keeps src/proxy.ts untouched.
 export default async function ConfirmandoPage() {
   const session = await auth();
-  if (!session?.user?.id) redirect('/login');
+  if (!session?.user?.id) redirect('/login?next=%2Fpro%2Fconfirmando');
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-5 py-10">

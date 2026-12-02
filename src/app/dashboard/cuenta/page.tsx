@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default async function CuentaPage() {
   const session = await auth();
-  if (!session?.user?.id) redirect('/login');
+  if (!session?.user?.id) redirect('/login?next=%2Fdashboard%2Fcuenta');
 
   const plan = await getPlanUsuario(session.user.id);
   const user: PlanUser = {

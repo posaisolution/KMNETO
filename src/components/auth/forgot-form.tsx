@@ -5,10 +5,11 @@ import { useActionState } from 'react';
 
 import { forgotPasswordAction, type AuthFormState } from '@/lib/actions/auth';
 import { messages } from '@/lib/i18n/messages';
+import { appendNext } from '@/lib/safe-next-path';
 
 const initialState: AuthFormState = null;
 
-export function ForgotForm() {
+export function ForgotForm({ next }: { next?: string }) {
   const [state, formAction, isPending] = useActionState(forgotPasswordAction, initialState);
   const labels = messages.auth;
 
@@ -20,7 +21,7 @@ export function ForgotForm() {
           {state.success}
         </p>
         <Link
-          href="/login"
+          href={appendNext('/login', next)}
           className="inline-block text-sm font-semibold text-gain underline-offset-2 hover:underline"
         >
           {labels.forgot.backToLogin}
@@ -63,7 +64,7 @@ export function ForgotForm() {
 
       <p className="text-center text-sm">
         <Link
-          href="/login"
+          href={appendNext('/login', next)}
           className="font-medium text-muted underline-offset-2 hover:underline"
         >
           {labels.forgot.backToLogin}

@@ -41,7 +41,7 @@ describe('CuentaPage', () => {
 
   it('redirects to login without a session', async () => {
     vi.mocked(auth).mockResolvedValue(null as never);
-    await expect(CuentaPage()).rejects.toThrow('REDIRECT:/login');
+    await expect(CuentaPage()).rejects.toThrow('REDIRECT:/login?next=%2Fdashboard%2Fcuenta');
   });
 
   it('free user: shows Gratis and the CTA to /pro, no cancel button', async () => {

@@ -25,7 +25,7 @@ export default async function MetricasPage() {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect('/login');
+    redirect('/login?next=%2Fdashboard%2Fmetricas');
   }
 
   // Gate on the server, from the DB, before any metrics query: non-Pro users

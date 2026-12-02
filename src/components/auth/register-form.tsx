@@ -5,15 +5,17 @@ import { useActionState } from 'react';
 
 import { registerAction, type AuthFormState } from '@/lib/actions/auth';
 import { messages } from '@/lib/i18n/messages';
+import { appendNext } from '@/lib/safe-next-path';
 
 const initialState: AuthFormState = null;
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next?: string }) {
   const [state, formAction, isPending] = useActionState(registerAction, initialState);
   const labels = messages.auth;
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
         <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-fg">
           {labels.fields.name}
@@ -87,7 +89,7 @@ export function RegisterForm() {
 
       <p className="text-center text-sm text-muted">
         {labels.register.hasAccount}{' '}
-        <Link href="/login" className="font-semibold text-gain underline-offset-2 hover:underline">
+        <Link href={appendNext('/login', next)} className="font-semibold text-gain underline-offset-2 hover:underline">
           {labels.register.loginLink}
         </Link>
       </p>

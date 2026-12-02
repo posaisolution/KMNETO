@@ -30,7 +30,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 - [x] T5 Cron route (CRON_SECRET) re-sync of expiring/expired users
 - [x] T6 Server-side Pro gating (metricas, history limit, Pro API routes)
 - [x] T7 Screens: /pro, /pro/confirmando, locks, banners, Mi cuenta + cancel
-- [ ] T8 `next` redirect param in login/register (same-origin validated)
+- [x] T8 `next` redirect param in login/register (same-origin validated)
 - [ ] T9 Payment-failed / access-lost emails (Resend, fail-open)
 - [ ] T10 Docs: env vars, test-user steps, MP panel webhook setup
 
@@ -41,6 +41,7 @@ T4: tests 164/164, lint clean, tsc clean in src. Signature spec from official SD
 T5: tests 186/186, lint clean, tsc clean in src. Payment recovery uses GET /authorized_payments/search?preapproval_id (query semantics to verify in sandbox). Route: delegated writer.
 T6: tests 203/203, lint clean, tsc clean in src. Non-Pro: history limited to 10 (query-level), metricas locked without querying data. Route: delegated writer.
 T7: tests 258/258, lint clean, tsc clean. next build compiles all routes but aborts at the end with a Next.js security advisory (16.4.3, fixed in 16.4.6) - pending user decision. Removed runtime/dynamic exports from webhook and cron routes (incompatible with cacheComponents). Route: delegated writer.
+T8: tests 318/318, lint clean, tsc clean. safeNextPath rejects //, backslashes, schemes and (multi-)encoded variants; actions re-sanitize server-side. Reset-password flow does not keep next (known gap). Next upgraded to 16.4.6, build passes. Route: delegated writer.
 
 ## Next step
-T8
+T9

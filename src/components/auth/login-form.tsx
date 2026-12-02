@@ -5,15 +5,17 @@ import { useActionState } from 'react';
 
 import { loginAction, type AuthFormState } from '@/lib/actions/auth';
 import { messages } from '@/lib/i18n/messages';
+import { appendNext } from '@/lib/safe-next-path';
 
 const initialState: AuthFormState = null;
 
-export function LoginForm({ resetDone }: { resetDone: boolean }) {
+export function LoginForm({ resetDone, next }: { resetDone: boolean; next?: string }) {
   const [state, formAction, isPending] = useActionState(loginAction, initialState);
   const labels = messages.auth;
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {resetDone ? (
         <p
           role="status"
@@ -68,12 +70,12 @@ export function LoginForm({ resetDone }: { resetDone: boolean }) {
       </button>
 
       <div className="flex flex-col gap-2 text-center text-sm">
-        <Link href="/recuperar" className="font-medium text-muted underline-offset-2 hover:underline">
+        <Link href={appendNext('/recuperar', next)} className="font-medium text-muted underline-offset-2 hover:underline">
           {labels.login.forgotLink}
         </Link>
         <p className="text-muted">
           {labels.login.noAccount}{' '}
-          <Link href="/registro" className="font-semibold text-gain underline-offset-2 hover:underline">
+          <Link href={appendNext('/registro', next)} className="font-semibold text-gain underline-offset-2 hover:underline">
             {labels.login.registerLink}
           </Link>
         </p>
