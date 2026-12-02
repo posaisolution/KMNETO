@@ -1,10 +1,12 @@
 // Single source of truth for the Pro plan and the Mercado Pago API base.
 
+import { PRECIO_PRO_MXN } from '@/lib/billing/precio-pro';
+
 export const MP_API_BASE = 'https://api.mercadopago.com';
 
 export const PRO_PLAN = {
   name: 'KmNeto Pro',
-  amount: 149,
+  amount: PRECIO_PRO_MXN,
   currency: 'MXN',
   frequency: 1,
   frequencyType: 'months',

@@ -1,6 +1,6 @@
 # KmNeto Pro con Mercado Pago: guía de configuración y pruebas
 
-Suscripción mensual de $149 MXN cobrada con Mercado Pago (México).
+Suscripción mensual (por defecto $149 MXN, configurable con `NEXT_PUBLIC_PRO_PRICE_MXN`) cobrada con Mercado Pago (México).
 Regla central: la app **nunca supone que el cliente pagó**. Solo un pago con estado exacto `approved`, confirmado consultando la API de Mercado Pago, extiende `paidUntil` (fecha del pago aprobado + 1 mes). Tiene Pro quien cumple `hoy <= paidUntil + PRO_GRACE_DAYS`.
 
 ## 1. Variables de entorno
@@ -10,6 +10,7 @@ Regla central: la app **nunca supone que el cliente pagó**. Solo un pago con es
 | `MP_ACCESS_TOKEN` | Sí (para cobrar) | Access token de Mercado Pago. Usa el de **PRUEBA** hasta salir a producción. |
 | `MP_WEBHOOK_SECRET` | Sí (para el webhook) | Clave secreta de las notificaciones (panel de Mercado Pago). Sin ella el webhook responde 401. |
 | `CRON_SECRET` | Sí (para el cron) | Secreto largo y aleatorio. Sin él el cron responde 401. |
+| `NEXT_PUBLIC_PRO_PRICE_MXN` | No (149) | Precio mensual de Pro en MXN (número positivo, hasta 2 decimales). Es **pública** (se incrusta en el build): cambiarla requiere **Redeploy**. Valores inválidos usan 149. Las suscripciones ya creadas conservan su precio original. |
 | `PRO_GRACE_DAYS` | No (3) | Días de gracia después de `paidUntil`. |
 | `PRO_TRIAL_DAYS` | No (0 = apagado) | Días de prueba gratis. Ver "Pendiente de verificar". |
 | `MP_PUBLIC_KEY` | No | Hoy no se usa: el pago ocurre en la página de Mercado Pago (`init_point`). Reservada. |
@@ -78,7 +79,7 @@ La documentación de Mercado Pago no confirma estos puntos; el código es defens
 2. Define `CRON_SECRET` y la tarea programada.
 3. `npx prisma migrate deploy` contra la base de producción.
 4. Variables en Coolify, HTTPS activo y `NEXT_PUBLIC_APP_URL` con el dominio final.
-5. Haz un pago real de $149 con una cuenta propia y revisa el flujo completo antes de abrirlo.
+5. Haz un pago real del precio vigente con una cuenta propia y revisa el flujo completo antes de abrirlo.
 
 ## 8. Mapa de archivos
 
