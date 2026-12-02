@@ -46,14 +46,22 @@ export default async function DashboardPage() {
           <Link href="/" className="text-lg font-bold text-fg">
             {messages.app.title}
           </Link>
-          <form action={logoutAction}>
-            <button
-              type="submit"
-              className="text-sm font-medium text-muted transition hover:text-danger"
+          <div className="flex items-center gap-5">
+            <Link
+              href="/dashboard/cuenta"
+              className="flex min-h-12 items-center text-sm font-semibold text-fg underline-offset-2 hover:underline"
             >
-              {messages.dashboard.logout}
-            </button>
-          </form>
+              {messages.plan.cuenta.navLink}
+            </Link>
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="flex min-h-12 items-center text-sm font-medium text-muted transition hover:text-danger"
+              >
+                {messages.dashboard.logout}
+              </button>
+            </form>
+          </div>
         </div>
       </header>
 

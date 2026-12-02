@@ -87,3 +87,34 @@ export function requirePro(): Promise<RequireProResult> {
     graceDays: env.PRO_GRACE_DAYS,
   });
 }
+
+export interface PlanUsuario extends AccesoPro {
+  lastPaymentStatus: string | null;
+  cancelRequestedAt: Date | null;
+}
+
+/**
+ * Same access computation as getAccesoPro plus the fields the plan screens
+ * need (failed-payment banner, cancel state). Always read from the database.
+ */
+export async function getPlanUsuario(userId: string): Promise<PlanUsuario> {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, deletedAt: null },
+    select: {
+      paidUntil: true,
+      subscriptionStatus: true,
+      lastPaymentStatus: true,
+      cancelRequestedAt: true,
+    },
+  });
+  const acceso = calcularAccesoPro(
+    user ?? { paidUntil: null, subscriptionStatus: null },
+    new Date(),
+    env.PRO_GRACE_DAYS,
+  );
+  return {
+    ...acceso,
+    lastPaymentStatus: user?.lastPaymentStatus ?? null,
+    cancelRequestedAt: user?.cancelRequestedAt ?? null,
+  };
+}

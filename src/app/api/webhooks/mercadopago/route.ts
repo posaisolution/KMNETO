@@ -5,8 +5,6 @@ import { mercadoPagoClient } from '@/lib/mercadopago/client';
 import { handleMercadoPagoWebhook, type WebhookDeps } from '@/lib/mercadopago/webhook-handler';
 import { prisma } from '@/lib/prisma';
 
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 const userSelect = {
   id: true,

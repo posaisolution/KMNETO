@@ -4,8 +4,6 @@ import { recuperarPagos } from '@/lib/billing/recuperar-pagos';
 import { mercadoPagoClient } from '@/lib/mercadopago/client';
 import { prisma } from '@/lib/prisma';
 
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 const procesarUserSelect = {
   id: true,
