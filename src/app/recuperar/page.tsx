@@ -5,6 +5,8 @@ import { ForgotForm } from '@/components/auth/forgot-form';
 import { messages } from '@/lib/i18n/messages';
 import { safeNextPath } from '@/lib/safe-next-path';
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: `${messages.auth.forgot.title} · ${messages.app.title}`,
 };
