@@ -32,7 +32,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 - [ ] T7 Screens: /pro, /pro/confirmando, locks, banners, Mi cuenta + cancel
 - [ ] T8 `next` redirect param in login/register (same-origin validated)
 - [ ] T9 Payment-failed / access-lost emails (Resend, fail-open)
-- [x] T10 Docs: env vars, test-user steps, MP panel webhook setup
+- [ ] T10 Docs: env vars, test-user steps, MP panel webhook setup
 
 ## Progress / evidence
 T1+T2: tests 96/96, lint clean, tsc clean in src (only stale .next/types errors). Migration hand-written, not yet applied to a DB. Route: delegated writer.
