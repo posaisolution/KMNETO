@@ -193,6 +193,14 @@ export const messages = {
     positive: 'Debe ser mayor a 0',
   },
 
+  plan: {
+    errors: {
+      activate: 'No pudimos iniciar tu suscripción. Intenta de nuevo en un momento.',
+      cancel: 'No pudimos cancelar tu suscripción. Intenta de nuevo en un momento.',
+      alreadyActive: 'Tu suscripción Pro ya está activa.',
+    },
+  },
+
   auth: {
     fields: {
       email: 'Correo electrónico',

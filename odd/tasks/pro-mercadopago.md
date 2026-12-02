@@ -25,7 +25,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 ## Tasks
 - [x] T1 Prisma migration (User billing fields, MpNotification) + env vars + ci.yml placeholders
 - [x] T2 Pure access logic `src/lib/billing/` (`tienePro`, paidUntil calc) with tests
-- [ ] T3 Mercado Pago API client + "activar Pro" action (reuse pending/active)
+- [x] T3 Mercado Pago API client + "activar Pro" action (reuse pending/active)
 - [ ] T4 Webhook POST /api/webhooks/mercadopago (signature, idempotency, fetch, update)
 - [ ] T5 Cron route (CRON_SECRET) re-sync of expiring/expired users
 - [ ] T6 Server-side Pro gating (metricas, history limit, Pro API routes)
@@ -36,6 +36,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 
 ## Progress / evidence
 T1+T2: tests 96/96, lint clean, tsc clean in src (only stale .next/types errors). Migration hand-written, not yet applied to a DB. Route: delegated writer.
+T3: tests 116/116, lint clean, tsc clean in src. Route: delegated writer.
 
 ## Next step
-T3
+T4
