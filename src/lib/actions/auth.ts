@@ -10,6 +10,7 @@ import { sendPasswordResetEmail } from '@/lib/email';
 import { env } from '@/lib/env';
 import { messages } from '@/lib/i18n/messages';
 import { prisma } from '@/lib/prisma';
+import { safeNextPath } from '@/lib/safe-next-path';
 import {
   forgotPasswordSchema,
   registerSchema,
@@ -28,14 +29,23 @@ function firstIssue(result: { error: { issues: { message: string }[] } }): strin
   return result.error.issues[0]?.message ?? authErrors.generic;
 }
 
-async function signInWithCredentials(email: string, password: string): Promise<never> {
+// Never trust the client: re-sanitize the hidden `next` field on the server.
+function nextFromForm(formData: FormData): string {
+  return safeNextPath(formData.get('next'));
+}
+
+async function signInWithCredentials(
+  email: string,
+  password: string,
+  next: string,
+): Promise<never> {
   await signIn('credentials', {
     email,
     password,
-    redirectTo: '/dashboard',
+    redirectTo: next,
   });
 
-  redirect('/dashboard');
+  redirect(next);
 }
 
 export async function registerAction(
@@ -69,7 +79,7 @@ export async function registerAction(
     },
   });
 
-  return signInWithCredentials(email, password);
+  return signInWithCredentials(email, password, nextFromForm(formData));
 }
 
 export async function loginAction(
@@ -83,7 +93,7 @@ export async function loginAction(
     await signIn('credentials', {
       email,
       password,
-      redirectTo: '/dashboard',
+      redirectTo: nextFromForm(formData),
     });
   } catch (error) {
     if (error instanceof AuthError) {

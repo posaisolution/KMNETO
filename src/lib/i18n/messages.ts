@@ -200,6 +200,104 @@ export const messages = {
     positive: 'Debe ser mayor a 0',
   },
 
+  plan: {
+    pro: {
+      title: 'KmNeto Pro',
+      subtitle: 'Todo lo que necesitas para saber cuánto ganas de verdad, semana tras semana.',
+      benefits: [
+        'Historial completo, sin límite',
+        'Promedios por semana y por mes',
+        'Tus mejores días y horarios',
+        'Meta semanal para saber cuánto te falta',
+      ],
+      price: '$149 MXN al mes · cancela cuando quieras',
+      cta: 'Activar KmNeto Pro',
+      ctaPending: 'Abriendo el pago…',
+      haveAccount: 'Ya tengo cuenta',
+      alreadyProTitle: 'Ya eres Pro',
+      alreadyProBody: 'Tu plan Pro está activo.',
+      manage: 'Ver mi cuenta',
+      activating: 'Preparando tu pago…',
+      errors: {
+        alreadyActive: 'Tu suscripción Pro ya está activa. No necesitas pagar de nuevo.',
+        generic: 'No pudimos abrir el pago. Intenta de nuevo en un momento.',
+        auth: 'Tu sesión terminó. Entra de nuevo para continuar.',
+      },
+      retry: 'Intentar de nuevo',
+    },
+    confirmando: {
+      title: 'Confirmando tu pago',
+      confirming: 'Estamos confirmando tu pago…',
+      confirmingHint: 'Puede tardar unos segundos. No cierres esta pantalla.',
+      active: '¡Listo, ya eres Pro!',
+      activeCta: 'Ir a mi panel',
+      pendingCash: 'Tu pago está pendiente',
+      pendingCashBody:
+        'Cuando se acredite tu pago activaremos Pro automáticamente. Si pagaste en efectivo puede tardar hasta un día.',
+      timeout: 'Seguimos confirmando, puedes cerrar esta pantalla.',
+      timeoutBody: 'Cuando el pago se acredite, tu plan Pro se activará solo.',
+      toDashboard: 'Volver a mi panel',
+    },
+    emails: {
+      paymentFailed: {
+        subject: 'No pudimos procesar tu pago de KmNeto Pro',
+        title: 'Tu pago no se pudo procesar',
+        body: 'Tu pago no se pudo procesar; actualiza tu medio de pago para no perder Pro.',
+        cta: 'Actualizar medio de pago',
+      },
+      accessLost: {
+        subject: 'Ya no tienes KmNeto Pro',
+        title: 'Ya no tienes Pro',
+        body: 'Tu acceso a Pro terminó. Tus datos se conservan: puedes seguir usando la calculadora y ver tu historial reciente.',
+        cta: 'Reactivar Pro',
+      },
+    },
+    avisos: {
+      paymentFailed:
+        'Tu pago no se pudo procesar; actualiza tu medio de pago para no perder Pro.',
+      paymentFailedCta: 'Actualizar medio de pago',
+      accessLost:
+        'Ya no tienes Pro. Tus datos se conservan; reactiva Pro cuando quieras.',
+      accessLostCta: 'Reactivar Pro',
+    },
+    cuenta: {
+      title: 'Mi cuenta',
+      navLink: 'Mi cuenta',
+      planLabel: 'Tu plan',
+      free: 'Gratis',
+      pro: 'Pro',
+      proCanceled: (fecha: string) => `Pro cancelado · acceso hasta ${fecha}`,
+      accessUntil: 'Acceso hasta',
+      subscribeCta: 'Activar KmNeto Pro',
+      cancel: 'Cancelar suscripción',
+      cancelConfirmTitle: '¿Seguro que quieres cancelar?',
+      cancelConfirmBody: (fecha: string | null) =>
+        fecha
+          ? `Conservas Pro hasta ${fecha}. Después pasarás al plan gratis y tus datos se conservan.`
+          : 'Pasarás al plan gratis y tus datos se conservan.',
+      cancelConfirmYes: 'Sí, cancelar',
+      cancelConfirmNo: 'No, mantener Pro',
+      canceling: 'Cancelando…',
+      canceledUntil: (fecha: string) => `Conservas Pro hasta ${fecha}`,
+      canceledNoDate: 'Tu suscripción fue cancelada.',
+      backToDashboard: 'Volver a mi panel',
+    },
+    errors: {
+      activate: 'No pudimos iniciar tu suscripción. Intenta de nuevo en un momento.',
+      cancel: 'No pudimos cancelar tu suscripción. Intenta de nuevo en un momento.',
+      alreadyActive: 'Tu suscripción Pro ya está activa.',
+    },
+    lock: {
+      cta: 'Activar KmNeto Pro · $149 MXN/mes',
+      metricasTitle: 'Métricas con KmNeto Pro',
+      metricasBody:
+        'Mira tus promedios, tus mejores días y fija tu meta semanal para saber cuánto te falta.',
+      historialBody: 'Con Pro ves todo tu historial, sin límite.',
+      hiddenRecords: (n: number) =>
+        n === 1 ? '1 registro más con Pro' : `${n} registros más con Pro`,
+    },
+  },
+
   auth: {
     fields: {
       email: 'Correo electrónico',
