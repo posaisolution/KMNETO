@@ -31,7 +31,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 - [x] T6 Server-side Pro gating (metricas, history limit, Pro API routes)
 - [x] T7 Screens: /pro, /pro/confirmando, locks, banners, Mi cuenta + cancel
 - [x] T8 `next` redirect param in login/register (same-origin validated)
-- [ ] T9 Payment-failed / access-lost emails (Resend, fail-open)
+- [x] T9 Payment-failed / access-lost emails (Resend, fail-open)
 - [ ] T10 Docs: env vars, test-user steps, MP panel webhook setup
 
 ## Progress / evidence
@@ -43,5 +43,7 @@ T6: tests 203/203, lint clean, tsc clean in src. Non-Pro: history limited to 10 
 T7: tests 258/258, lint clean, tsc clean. next build compiles all routes but aborts at the end with a Next.js security advisory (16.4.3, fixed in 16.4.6) - pending user decision. Removed runtime/dynamic exports from webhook and cron routes (incompatible with cacheComponents). Route: delegated writer.
 T8: tests 318/318, lint clean, tsc clean. safeNextPath rejects //, backslashes, schemes and (multi-)encoded variants; actions re-sanitize server-side. Reset-password flow does not keep next (known gap). Next upgraded to 16.4.6, build passes. Route: delegated writer.
 
+T9: tests 358/358, lint clean, tsc clean. Migration 20261202060012_billing_notice applied on docker DB (5434) via migrate dev; also applied the pending pro_billing one. Route: delegated writer.
+
 ## Next step
-T9
+T10

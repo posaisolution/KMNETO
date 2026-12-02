@@ -231,6 +231,20 @@ export const messages = {
       timeoutBody: 'Cuando el pago se acredite, tu plan Pro se activará solo.',
       toDashboard: 'Volver a mi panel',
     },
+    emails: {
+      paymentFailed: {
+        subject: 'No pudimos procesar tu pago de KmNeto Pro',
+        title: 'Tu pago no se pudo procesar',
+        body: 'Tu pago no se pudo procesar; actualiza tu medio de pago para no perder Pro.',
+        cta: 'Actualizar medio de pago',
+      },
+      accessLost: {
+        subject: 'Ya no tienes KmNeto Pro',
+        title: 'Ya no tienes Pro',
+        body: 'Tu acceso a Pro terminó. Tus datos se conservan: puedes seguir usando la calculadora y ver tu historial reciente.',
+        cta: 'Reactivar Pro',
+      },
+    },
     avisos: {
       paymentFailed:
         'Tu pago no se pudo procesar; actualiza tu medio de pago para no perder Pro.',

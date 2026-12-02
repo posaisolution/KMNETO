@@ -191,3 +191,39 @@ describe('sync', () => {
     expect(body.remaining).toBe(1);
   });
 });
+
+describe('handleCronRequest: access-lost notices', () => {
+  it('runs the notifier once with now and reports how many were sent', async () => {
+    const notify = vi.fn(async () => 2);
+    const deps = makeDeps([], { avisarAccesoPerdido: notify });
+    const body = await (await handleCronRequest(req(), deps)).json();
+    expect(notify).toHaveBeenCalledWith(NOW);
+    expect(body.avisos).toBe(2);
+  });
+
+  it('does not run the notifier for unauthorized requests', async () => {
+    const notify = vi.fn(async () => 0);
+    const deps = makeDeps([], { avisarAccesoPerdido: notify });
+    await handleCronRequest(req({}), deps);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('a throwing notifier does not break the cron result', async () => {
+    const deps = makeDeps([user({ id: 'a', subscriptionStatus: 'pending' })], {
+      avisarAccesoPerdido: vi.fn(async () => {
+        throw new Error('mailer down');
+      }),
+    });
+    const res = await handleCronRequest(req(), deps);
+    const body = await res.json();
+    expect(res.status).toBe(200);
+    expect(body.checked).toBe(1);
+    expect(body.updated).toBe(1);
+  });
+
+  it('keeps the response shape unchanged without a notifier', async () => {
+    const body = await (await handleCronRequest(req(), makeDeps([]))).json();
+    expect(body).toEqual({ checked: 0, updated: 0, errors: 0 });
+  });
+});
+

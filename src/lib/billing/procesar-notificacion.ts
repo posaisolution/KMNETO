@@ -23,6 +23,8 @@ import type { MercadoPagoClient, MpResource } from '@/lib/mercadopago/client';
 import { isCanceledStatus } from '@/lib/mercadopago/constants';
 
 import { ESTADO_PAGO_APROBADO, extenderPaidUntil } from './acceso';
+import { clavePagoFallido } from './avisos';
+import { esPagoFallido } from './estados-pago';
 
 export const NOTIFICATION_TYPE_PREAPPROVAL = 'subscription_preapproval';
 export const NOTIFICATION_TYPE_AUTHORIZED_PAYMENT = 'subscription_authorized_payment';
@@ -37,6 +39,9 @@ export interface ProcesarUser {
   paidUntil: Date | null;
   cancelRequestedAt: Date | null;
   lastPaymentAt: Date | null;
+  /** Only needed for payment-failed notices. */
+  email?: string | null;
+  lastBillingNotice?: string | null;
 }
 
 export interface UserUpdate {
@@ -52,6 +57,8 @@ export interface ProcesarDeps {
   findUserByPreapprovalId(preapprovalId: string): Promise<ProcesarUser | null>;
   findUserById(userId: string): Promise<ProcesarUser | null>;
   updateUser(userId: string, data: UserUpdate): Promise<void>;
+  /** Optional fail-open hook: emails the user about a failed payment (dedupes by key). */
+  notifyPaymentFailed?(user: ProcesarUser, key: string): Promise<void>;
 }
 
 function asString(value: unknown): string | null {
@@ -108,6 +115,7 @@ async function procesarPreapproval(
 }
 
 interface PaymentOutcome {
+  id: string | null;
   status: string;
   date: Date | null;
 }
@@ -135,10 +143,22 @@ async function aplicarPago(
   }
 
   if (Object.keys(data).length > 0) await deps.updateUser(user.id, data);
+
+  if (!isStale && esPagoFallido(outcome.status) && deps.notifyPaymentFailed) {
+    try {
+      await deps.notifyPaymentFailed(
+        user,
+        clavePagoFallido({ paymentId: outcome.id, status: outcome.status, date: outcome.date }),
+      );
+    } catch {
+      // Fail-open: an email problem never changes the processing result.
+    }
+  }
 }
 
 function readPayment(resource: MpResource): PaymentOutcome {
   return {
+    id: asString(resource.id),
     status: asString(resource.status) ?? 'unknown',
     date: asDate(resource.date_approved) ?? asDate(resource.date_created),
   };

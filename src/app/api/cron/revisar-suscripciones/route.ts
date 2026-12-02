@@ -1,16 +1,12 @@
 import { buildCandidateWhere, handleCronRequest, type CronDeps } from '@/lib/billing/cron-handler';
-import type { ProcesarUser } from '@/lib/billing/procesar-notificacion';
+import {
+  enviarAvisosAccesoPerdido,
+  notifyPaymentFailed,
+  procesarUserSelect,
+} from '@/lib/billing/avisos-runtime';
 import { recuperarPagos } from '@/lib/billing/recuperar-pagos';
 import { mercadoPagoClient } from '@/lib/mercadopago/client';
 import { prisma } from '@/lib/prisma';
-
-
-const procesarUserSelect = {
-  id: true,
-  paidUntil: true,
-  cancelRequestedAt: true,
-  lastPaymentAt: true,
-} as const satisfies Record<keyof ProcesarUser, true>;
 
 function buildDeps(): CronDeps {
   return {
@@ -55,8 +51,11 @@ function buildDeps(): CronDeps {
           async updateUser(userId, data) {
             await prisma.user.update({ where: { id: userId }, data });
           },
+          notifyPaymentFailed,
         },
       }),
+
+    avisarAccesoPerdido: enviarAvisosAccesoPerdido,
   };
 }
 

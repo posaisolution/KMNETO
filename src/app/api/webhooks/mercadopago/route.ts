@@ -1,4 +1,5 @@
 import type { Prisma } from '@/generated/prisma/client';
+import { notifyPaymentFailed, procesarUserSelect } from '@/lib/billing/avisos-runtime';
 import { procesarNotificacion } from '@/lib/billing/procesar-notificacion';
 import { env } from '@/lib/env';
 import { mercadoPagoClient } from '@/lib/mercadopago/client';
@@ -6,12 +7,7 @@ import { handleMercadoPagoWebhook, type WebhookDeps } from '@/lib/mercadopago/we
 import { prisma } from '@/lib/prisma';
 
 
-const userSelect = {
-  id: true,
-  paidUntil: true,
-  cancelRequestedAt: true,
-  lastPaymentAt: true,
-} as const;
+const userSelect = procesarUserSelect;
 
 function buildDeps(): WebhookDeps {
   return {
@@ -52,6 +48,7 @@ function buildDeps(): WebhookDeps {
           async updateUser(userId, data) {
             await prisma.user.update({ where: { id: userId }, data });
           },
+          notifyPaymentFailed,
         },
       }),
   };

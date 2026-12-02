@@ -39,6 +39,8 @@ export interface CronDeps {
   updateUser(userId: string, data: Pick<UserUpdate, 'subscriptionStatus' | 'cancelRequestedAt'>): Promise<void>;
   /** Returns how many missed payments were processed. */
   recoverPayments(preapprovalId: string, now: Date): Promise<number>;
+  /** Optional fail-open hook: sends access-lost notices, returns how many were sent. */
+  avisarAccesoPerdido?(now: Date): Promise<number>;
 }
 
 /** Prisma `where` for the candidates (kept here so it is testable and shared). */
@@ -132,6 +134,21 @@ export async function handleCronRequest(request: Request, deps: CronDeps): Promi
     if (changed) updated += 1;
   }
 
+  let avisos: number | undefined;
+  if (deps.avisarAccesoPerdido) {
+    try {
+      avisos = await deps.avisarAccesoPerdido(now);
+    } catch {
+      errors += 1;
+    }
+  }
+
   const remaining = users.length - checked;
-  return json({ checked, updated, errors, ...(remaining > 0 ? { remaining } : {}) });
+  return json({
+    checked,
+    updated,
+    errors,
+    ...(remaining > 0 ? { remaining } : {}),
+    ...(avisos !== undefined ? { avisos } : {}),
+  });
 }

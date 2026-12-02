@@ -313,3 +313,76 @@ describe('procesarNotificacion: other', () => {
     expect(updates).toEqual([]);
   });
 });
+
+describe('procesarNotificacion: payment-failed notice', () => {
+  const failed = (over: Record<string, unknown> = {}) => ({
+    id: 777,
+    status: 'rejected',
+    external_reference: 'user-1',
+    date_created: '2026-03-09T10:00:00.000Z',
+    ...over,
+  });
+
+  function withNotify(user: ProcesarUser = makeUser()) {
+    const made = makeDeps(user);
+    const notify = vi.fn(async () => {});
+    (made.deps as ProcesarDeps).notifyPaymentFailed = notify;
+    return { ...made, notify };
+  }
+
+  it('notifies once with a key based on the payment id when the payment failed', async () => {
+    const { deps, notify } = withNotify();
+    deps.mp.getPayment.mockResolvedValue(failed());
+
+    const result = await run(deps, 'payment', '777');
+
+    expect(result).toBe('ok');
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ id: 'user-1' }), 'payment-failed:777');
+  });
+
+  it('also notifies for a failed authorized payment without a payment reference', async () => {
+    const { deps, notify } = withNotify();
+    deps.mp.getAuthorizedPayment.mockResolvedValue(
+      failed({ id: 9, preapproval_id: 'pre-1', status: 'rejected' }),
+    );
+
+    await run(deps, 'subscription_authorized_payment', '9');
+
+    expect(notify).toHaveBeenCalledWith(expect.anything(), 'payment-failed:9');
+  });
+
+  it.each(['approved', 'pending', 'in_process', 'cancelled', 'refunded'])(
+    'does not notify for status %s',
+    async (status) => {
+      const { deps, notify } = withNotify();
+      deps.mp.getPayment.mockResolvedValue(failed({ status, date_approved: '2026-03-09T10:00:00.000Z' }));
+      await run(deps, 'payment', '777');
+      expect(notify).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not notify for a stale replay older than lastPaymentAt', async () => {
+    const { deps, notify } = withNotify(
+      makeUser({ lastPaymentAt: new Date('2026-03-09T12:00:00.000Z') }),
+    );
+    deps.mp.getPayment.mockResolvedValue(failed());
+    await run(deps, 'payment', '777');
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('a throwing notifier does not change the result or the stored state', async () => {
+    const { deps, updates, notify } = withNotify();
+    notify.mockRejectedValue(new Error('mailer down'));
+    deps.mp.getPayment.mockResolvedValue(failed());
+
+    await expect(run(deps, 'payment', '777')).resolves.toBe('ok');
+    expect(updates).toHaveLength(1);
+  });
+
+  it('works without a notifier configured', async () => {
+    const { deps } = makeDeps();
+    deps.mp.getPayment.mockResolvedValue(failed());
+    await expect(run(deps, 'payment', '777')).resolves.toBe('ok');
+  });
+});

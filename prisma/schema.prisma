@@ -33,6 +33,8 @@ model User {
   lastPaymentStatus  String?
   lastPaymentAt      DateTime?
   cancelRequestedAt  DateTime?
+  /// Dedupe key of the last billing email sent (payment-failed:<id> / access-lost:<paidUntil ISO>)
+  lastBillingNotice  String?
 
   periodos    Periodo[]
   resetTokens PasswordResetToken[]
