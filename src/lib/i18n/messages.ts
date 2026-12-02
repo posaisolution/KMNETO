@@ -199,6 +199,15 @@ export const messages = {
       cancel: 'No pudimos cancelar tu suscripción. Intenta de nuevo en un momento.',
       alreadyActive: 'Tu suscripción Pro ya está activa.',
     },
+    lock: {
+      cta: 'Activar KmNeto Pro · $149 MXN/mes',
+      metricasTitle: 'Métricas con KmNeto Pro',
+      metricasBody:
+        'Mira tus promedios, tus mejores días y fija tu meta semanal para saber cuánto te falta.',
+      historialBody: 'Con Pro ves todo tu historial, sin límite.',
+      hiddenRecords: (n: number) =>
+        n === 1 ? '1 registro más con Pro' : `${n} registros más con Pro`,
+    },
   },
 
   auth: {

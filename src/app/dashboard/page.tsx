@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { ProLock } from '@/components/pro-lock';
 import { PeriodoActions } from '@/components/dashboard/periodo-actions';
 import { logoutAction } from '@/lib/actions/auth';
 import { auth } from '@/lib/auth';
+import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { formatearMoneda } from '@/lib/calc/format';
 import { formatearFecha } from '@/lib/format-date';
+import { cargarHistorial } from '@/lib/historial';
 import { messages } from '@/lib/i18n/messages';
 import { resultadoDe } from '@/lib/periodos';
 import { prisma } from '@/lib/prisma';
@@ -24,12 +27,13 @@ export default async function DashboardPage() {
     redirect('/login');
   }
 
-  const periodos = await prisma.periodo.findMany({
-    where: { userId: session.user.id, deletedAt: null },
-    include: { imprevistos: true },
-    orderBy: { fechaInicio: 'desc' },
-    take: 50,
-  });
+  // Pro status is read from the DB (not the JWT). The free cap is applied in the query.
+  const acceso = await getAccesoPro(session.user.id);
+  const { periodos, ocultos } = await cargarHistorial(
+    prisma,
+    session.user.id,
+    acceso.isPro,
+  );
 
   const nombre = session.user.name?.split(' ')[0] ?? session.user.email ?? '';
 
@@ -146,6 +150,13 @@ export default async function DashboardPage() {
               })}
             </ul>
           )}
+
+          {!acceso.isPro && ocultos > 0 ? (
+            <ProLock
+              title={messages.plan.lock.hiddenRecords(ocultos)}
+              body={messages.plan.lock.historialBody}
+            />
+          ) : null}
         </div>
       </main>
     </div>
