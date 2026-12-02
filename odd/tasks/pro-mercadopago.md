@@ -32,7 +32,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 - [x] T7 Screens: /pro, /pro/confirmando, locks, banners, Mi cuenta + cancel
 - [x] T8 `next` redirect param in login/register (same-origin validated)
 - [x] T9 Payment-failed / access-lost emails (Resend, fail-open)
-- [ ] T10 Docs: env vars, test-user steps, MP panel webhook setup
+- [x] T10 Docs: env vars, test-user steps, MP panel webhook setup
 
 ## Progress / evidence
 T1+T2: tests 96/96, lint clean, tsc clean in src (only stale .next/types errors). Migration hand-written, not yet applied to a DB. Route: delegated writer.
@@ -44,6 +44,7 @@ T7: tests 258/258, lint clean, tsc clean. next build compiles all routes but abo
 T8: tests 318/318, lint clean, tsc clean. safeNextPath rejects //, backslashes, schemes and (multi-)encoded variants; actions re-sanitize server-side. Reset-password flow does not keep next (known gap). Next upgraded to 16.4.6, build passes. Route: delegated writer.
 
 T9: tests 358/358, lint clean, tsc clean. Migration 20261202060012_billing_notice applied on docker DB (5434) via migrate dev; also applied the pending pro_billing one. Route: delegated writer.
+T10: docs/pro-mercadopago.md written (env vars, panel setup, cron for Vercel and Hetzner, sandbox test steps, items to verify). Route: inline (single doc).
 
 ## Next step
-T10
+Done. Handoff: sandbox verification list in docs/pro-mercadopago.md section 6.
