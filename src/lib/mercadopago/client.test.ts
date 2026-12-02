@@ -116,6 +116,26 @@ describe('mercadopago client', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it('searches authorized payments by preapproval_id and returns results', async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ paging: { total: 1 }, results: [{ id: 7, preapproval_id: 'pre 1' }] }),
+    );
+    const client = createMercadoPagoClient({ fetchImpl, appUrl: 'https://app.test' });
+
+    const results = await client.searchAuthorizedPayments('pre 1');
+
+    expect(results).toEqual([{ id: 7, preapproval_id: 'pre 1' }]);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as Call;
+    expect(url).toBe('https://api.mercadopago.com/authorized_payments/search?preapproval_id=pre%201');
+    expect(init.method).toBe('GET');
+  });
+
+  it('returns an empty list when the search response has no results', async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ paging: { total: 0 } }));
+    const client = createMercadoPagoClient({ fetchImpl, appUrl: 'https://app.test' });
+    expect(await client.searchAuthorizedPayments('pre_1')).toEqual([]);
+  });
+
   it('passes an abort signal for the timeout', async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ id: 'x' }));
     const client = createMercadoPagoClient({ fetchImpl, appUrl: 'https://app.test' });

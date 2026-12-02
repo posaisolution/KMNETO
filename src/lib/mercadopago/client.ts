@@ -44,6 +44,8 @@ export interface MercadoPagoClient {
   cancelPreapproval(id: string): Promise<MpPreapproval>;
   getAuthorizedPayment(id: string): Promise<MpResource>;
   getPayment(id: string): Promise<MpResource>;
+  /** Authorized payments (invoices) of one subscription. */
+  searchAuthorizedPayments(preapprovalId: string): Promise<MpResource[]>;
 }
 
 interface ClientOptions {
@@ -131,6 +133,16 @@ export function createMercadoPagoClient(options: ClientOptions = {}): MercadoPag
     getAuthorizedPayment: (id) =>
       request<MpResource>('GET', `/authorized_payments/${encodeURIComponent(id)}`),
     getPayment: (id) => request<MpResource>('GET', `/v1/payments/${encodeURIComponent(id)}`),
+    // Official docs (reference "Search authorized payments"):
+    // https://www.mercadopago.com.mx/developers/es/reference/subscriptions/_authorized_payments_search/get
+    // GET /authorized_payments/search?preapproval_id=... -> { paging, results: [...] }
+    async searchAuthorizedPayments(preapprovalId) {
+      const body = await request<{ results?: unknown }>(
+        'GET',
+        `/authorized_payments/search?preapproval_id=${encodeURIComponent(preapprovalId)}`,
+      );
+      return Array.isArray(body?.results) ? (body.results as MpResource[]) : [];
+    },
   };
 }
 

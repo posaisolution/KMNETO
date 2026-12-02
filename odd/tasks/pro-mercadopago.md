@@ -27,7 +27,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 - [x] T2 Pure access logic `src/lib/billing/` (`tienePro`, paidUntil calc) with tests
 - [x] T3 Mercado Pago API client + "activar Pro" action (reuse pending/active)
 - [x] T4 Webhook POST /api/webhooks/mercadopago (signature, idempotency, fetch, update)
-- [ ] T5 Cron route (CRON_SECRET) re-sync of expiring/expired users
+- [x] T5 Cron route (CRON_SECRET) re-sync of expiring/expired users
 - [ ] T6 Server-side Pro gating (metricas, history limit, Pro API routes)
 - [ ] T7 Screens: /pro, /pro/confirmando, locks, banners, Mi cuenta + cancel
 - [ ] T8 `next` redirect param in login/register (same-origin validated)
@@ -38,6 +38,7 @@ Monthly $149 MXN subscription via Mercado Pago (MX). Free calculator without acc
 T1+T2: tests 96/96, lint clean, tsc clean in src (only stale .next/types errors). Migration hand-written, not yet applied to a DB. Route: delegated writer.
 T3: tests 116/116, lint clean, tsc clean in src. Route: delegated writer.
 T4: tests 164/164, lint clean, tsc clean in src. Signature spec from official SDK source; authorized_payment shape and status enums to verify in sandbox. Route: delegated writer.
+T5: tests 186/186, lint clean, tsc clean in src. Payment recovery uses GET /authorized_payments/search?preapproval_id (query semantics to verify in sandbox). Route: delegated writer.
 
 ## Next step
-T5
+T6
