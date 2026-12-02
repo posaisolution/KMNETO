@@ -35,6 +35,8 @@ model User {
   cancelRequestedAt  DateTime?
   /// Dedupe key of the last billing email sent (payment-failed:<id> / access-lost:<paidUntil ISO>)
   lastBillingNotice  String?
+  /// Last on-demand Mercado Pago sync from /pro/confirmando (serverless-safe throttle)
+  lastSyncAt         DateTime?
 
   periodos    Periodo[]
   resetTokens PasswordResetToken[]
