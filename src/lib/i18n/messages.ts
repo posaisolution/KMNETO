@@ -1,3 +1,7 @@
+import { formatPrecioPro, PRECIO_PRO_MXN } from '@/lib/billing/precio-pro';
+
+const PRECIO_PRO_TXT = formatPrecioPro(PRECIO_PRO_MXN);
+
 export const messages = {
   app: {
     title: 'KmNeto',
@@ -210,7 +214,7 @@ export const messages = {
         'Tus mejores días y horarios',
         'Meta semanal para saber cuánto te falta',
       ],
-      price: '$149 MXN al mes · cancela cuando quieras',
+      price: `$${PRECIO_PRO_TXT} MXN al mes · cancela cuando quieras`,
       cta: 'Activar KmNeto Pro',
       ctaPending: 'Abriendo el pago…',
       haveAccount: 'Ya tengo cuenta',
@@ -288,7 +292,7 @@ export const messages = {
       alreadyActive: 'Tu suscripción Pro ya está activa.',
     },
     lock: {
-      cta: 'Activar KmNeto Pro · $149 MXN/mes',
+      cta: `Activar KmNeto Pro · $${PRECIO_PRO_TXT} MXN/mes`,
       metricasTitle: 'Métricas con KmNeto Pro',
       metricasBody:
         'Mira tus promedios, tus mejores días y fija tu meta semanal para saber cuánto te falta.',
