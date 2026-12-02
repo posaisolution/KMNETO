@@ -62,6 +62,28 @@ describe('CalculadoraPage', () => {
     expect(screen.getByText(/\$550\.00/i)).toBeInTheDocument();
   });
 
+  it('ofrece el Excel solo después de calcular, en la versión gratuita', () => {
+    render(<CalculadoraClient />);
+
+    expect(screen.queryByRole('link', { name: /ver el excel/i })).not.toBeInTheDocument();
+
+    fillRequiredRealValues();
+    fillRealCosts();
+    calcular();
+
+    expect(screen.getByRole('link', { name: /ver el excel/i })).toHaveAttribute('href', '/excel');
+  });
+
+  it('no ofrece el Excel a quien ya tiene sesión', () => {
+    render(<CalculadoraClient showHistoryLink />);
+
+    fillRequiredRealValues();
+    fillRealCosts();
+    calcular();
+
+    expect(screen.queryByRole('link', { name: /ver el excel/i })).not.toBeInTheDocument();
+  });
+
   it('muestra las métricas por viaje como denominador principal', () => {
     render(<CalculadoraClient />);
 
