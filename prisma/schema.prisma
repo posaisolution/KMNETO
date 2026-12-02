@@ -25,10 +25,32 @@ model User {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
+  // Pro billing (Mercado Pago)
+  mpPreapprovalId    String?   @unique
+  /// Subscription status exactly as reported by Mercado Pago
+  subscriptionStatus String?
+  paidUntil          DateTime?
+  lastPaymentStatus  String?
+  lastPaymentAt      DateTime?
+  cancelRequestedAt  DateTime?
+
   periodos    Periodo[]
   resetTokens PasswordResetToken[]
 
   @@index([deletedAt])
+}
+
+/// Raw Mercado Pago webhook notifications; unique (resourceId, type) makes processing idempotent.
+model MpNotification {
+  id          String    @id @default(cuid())
+  resourceId  String
+  type        String
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  result      String?
+
+  @@unique([resourceId, type])
 }
 
 model PasswordResetToken {
