@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/lib/auth';
 import { getPlanUsuario } from '@/lib/billing/acceso-usuario';
+import { toEstadoPro } from '@/lib/billing/estado-pro';
 
 const NO_STORE = { 'Cache-Control': 'no-store' } as const;
 
@@ -15,13 +16,5 @@ export async function GET(): Promise<Response> {
 
   const plan = await getPlanUsuario(userId);
 
-  return NextResponse.json(
-    {
-      isPro: plan.isPro,
-      subscriptionStatus: plan.status,
-      lastPaymentStatus: plan.lastPaymentStatus,
-      paidUntil: plan.paidUntil ? plan.paidUntil.toISOString() : null,
-    },
-    { headers: NO_STORE },
-  );
+  return NextResponse.json(toEstadoPro(plan), { headers: NO_STORE });
 }

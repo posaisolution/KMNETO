@@ -22,7 +22,7 @@ Nunca subas valores reales al repositorio.
 
 ## 2. Base de datos
 
-Dos migraciones nuevas: `pro_billing` (campos de suscripción en `User` y tabla `MpNotification`) y `billing_notice` (`User.lastBillingNotice`).
+Tres migraciones nuevas: `pro_billing` (campos de suscripción en `User` y tabla `MpNotification`), `billing_notice` (`User.lastBillingNotice`) y `pro_sync` (`User.lastSyncAt`, limitador de la sincronización bajo demanda).
 
 - Local: `npm run db:up` y `npx prisma migrate dev`.
 - Vercel / Hetzner: ejecutar `npx prisma migrate deploy` contra la base de datos de ese entorno en cada despliegue.
@@ -36,6 +36,14 @@ Dos migraciones nuevas: `pro_billing` (campos de suscripción en `User` y tabla 
 4. Eventos: `payment`, `subscription_preapproval` y `subscription_authorized_payment` (los nombres exactos pueden variar en el panel; elige los de pagos y suscripciones).
 5. Copia la **clave secreta** y guárdala como `MP_WEBHOOK_SECRET`.
 6. Mercado Pago espera respuesta 200 o 201 en menos de 22 segundos; si no, reintenta cada 15 minutos.
+
+## 3.1 El webhook ya no es el único camino
+
+Mercado Pago puede no entregar el webhook (en sandbox pasó). Hay tres caminos que usan la misma lógica y las mismas reglas (solo `approved` extiende `paidUntil`, con la fecha del pago):
+
+1. **Webhook** (`/api/webhooks/mercadopago`): el camino rápido.
+2. **Sincronización bajo demanda** (`POST /api/pro/sincronizar`): mientras el usuario está en `/pro/confirmando`, la pantalla la llama de inmediato y a los ~8, 20, 45, 90 y 180 s (máximo 6 veces, tope de 5 minutos). Solo sincroniza la suscripción del usuario con sesión, usando el `mpPreapprovalId` guardado en la base de datos; cualquier id enviado por el cliente se rechaza si no coincide. No consulta a Mercado Pago si el usuario ya tiene Pro (y su suscripción no está `pending`), si no tiene suscripción, o si ya se sincronizó en los últimos 10 s (`User.lastSyncAt`, actualización atómica). Si Mercado Pago falla, responde el estado actual con `syncError: true`.
+3. **Cron diario**: red de seguridad para todo lo demás.
 
 ## 4. Cron diario
 

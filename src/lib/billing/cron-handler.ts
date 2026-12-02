@@ -75,6 +75,26 @@ export function isCandidate(user: CronUser, now: Date): boolean {
   return true;
 }
 
+/**
+ * Per-user status step shared by the cron and the on-demand sync: what to
+ * store given the preapproval status MP reports. paidUntil is never touched
+ * here: only approved payments move it.
+ */
+export function buildPreapprovalUpdate(
+  preapprovalStatus: string,
+  user: Pick<CronUser, 'subscriptionStatus' | 'cancelRequestedAt'>,
+  now: Date,
+): Pick<UserUpdate, 'subscriptionStatus' | 'cancelRequestedAt'> {
+  const data: Pick<UserUpdate, 'subscriptionStatus' | 'cancelRequestedAt'> = {};
+  if (preapprovalStatus !== user.subscriptionStatus) {
+    data.subscriptionStatus = preapprovalStatus;
+  }
+  if (isCanceledStatus(preapprovalStatus) && !user.cancelRequestedAt) {
+    data.cancelRequestedAt = now;
+  }
+  return data;
+}
+
 function authorized(request: Request, secret: string | undefined): boolean {
   if (!secret) return false;
   const header = request.headers.get('authorization') ?? '';
@@ -108,14 +128,7 @@ export async function handleCronRequest(request: Request, deps: CronDeps): Promi
 
     try {
       const preapproval = await deps.getPreapproval(preapprovalId);
-      const data: Pick<UserUpdate, 'subscriptionStatus' | 'cancelRequestedAt'> = {};
-      if (preapproval.status !== user.subscriptionStatus) {
-        data.subscriptionStatus = preapproval.status;
-      }
-      if (isCanceledStatus(preapproval.status) && !user.cancelRequestedAt) {
-        data.cancelRequestedAt = now;
-      }
-      // paidUntil is never touched here: only approved payments move it.
+      const data = buildPreapprovalUpdate(preapproval.status, user, now);
       if (Object.keys(data).length > 0) {
         await deps.updateUser(user.id, data);
         changed = true;

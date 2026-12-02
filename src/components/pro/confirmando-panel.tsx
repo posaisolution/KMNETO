@@ -8,6 +8,7 @@ import {
   type EstadoConfirmacion,
   type EstadoPagoUsuario,
 } from '@/lib/billing/confirmacion';
+import { syncDelaysWithin } from '@/lib/billing/sync-schedule';
 import { messages } from '@/lib/i18n/messages';
 
 const POLL_INTERVAL_MS = 4000;
@@ -20,7 +21,11 @@ interface ConfirmandoPanelProps {
   maxWaitMs?: number;
 }
 
-/** Polls /api/pro/estado until the server reports isPro, or gives up after ~5 minutes. */
+/**
+ * Polls /api/pro/estado until the server reports isPro, or gives up after ~5 minutes.
+ * In parallel it asks the server to sync with Mercado Pago on a short fixed
+ * schedule, so a missed webhook never leaves the user waiting.
+ */
 export function ConfirmandoPanel({
   intervalMs = POLL_INTERVAL_MS,
   maxWaitMs = MAX_WAIT_MS,
@@ -61,7 +66,37 @@ export function ConfirmandoPanel({
     };
   }, [intervalMs, maxWaitMs]);
 
-  if (estado === 'active') {
+  const isActive = estado === 'active';
+
+  useEffect(() => {
+    if (isActive) return;
+    let cancelled = false;
+
+    async function sync() {
+      try {
+        const res = await fetch('/api/pro/sincronizar', { method: 'POST', cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as EstadoPagoUsuario;
+        if (cancelled) return;
+        const next = estadoConfirmacion(data);
+        if (next === 'active') setEstado(next);
+      } catch {
+        // Best effort: the polling and the daily cron are the other paths.
+      }
+    }
+
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (const delay of syncDelaysWithin(maxWaitMs)) {
+      if (delay === 0) void sync();
+      else timers.push(setTimeout(() => void sync(), delay));
+    }
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [isActive, maxWaitMs]);
+
+  if (isActive) {
     return (
       <div role="status" className="space-y-5 text-center">
         <h1 className="text-3xl font-extrabold text-gain">{copy.active}</h1>
