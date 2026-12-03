@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { InstallAppButton } from '@/components/install-app-button';
 import { CancelarSuscripcion } from '@/components/pro/cancelar-suscripcion';
 import { auth } from '@/lib/auth';
 import { getPlanUsuario } from '@/lib/billing/acceso-usuario';
@@ -68,6 +69,8 @@ export default async function CuentaPage() {
             {copy.subscribeCta}
           </Link>
         ) : null}
+
+        <InstallAppButton />
 
         {puedeCancelar(user) ? <CancelarSuscripcion paidUntilLabel={hasta} /> : null}
       </div>

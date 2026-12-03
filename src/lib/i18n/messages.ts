@@ -365,6 +365,13 @@ export const messages = {
     },
   },
 
+  install: {
+    button: 'Instalar app',
+    title: 'Instala KmNeto en tu celular',
+    hint: 'Ábrela como una app, sin buscarla en el navegador.',
+    iosInstructions: 'Toca Compartir y luego Añadir a pantalla de inicio',
+  },
+
   dashboard: {
     title: 'Tu historial',
     subtitle: 'Tus jornadas guardadas, con tu ganancia real.',

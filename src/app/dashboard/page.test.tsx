@@ -60,4 +60,12 @@ describe('DashboardPage history gating', () => {
     expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 50 }));
     expect(screen.queryByText(/registros más con pro/i)).toBeNull();
   });
+
+  it('brand logo stays inside the app (links to /dashboard, never /)', async () => {
+    accesoMock.mockResolvedValue(acceso(false));
+    render(await DashboardPage());
+
+    const logo = screen.getByRole('link', { name: 'KmNeto' });
+    expect(logo).toHaveAttribute('href', '/dashboard');
+  });
 });

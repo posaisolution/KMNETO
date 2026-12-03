@@ -14,10 +14,10 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-import { signIn } from '@/lib/auth';
+import { signIn, signOut } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
-import { loginAction, registerAction } from './auth';
+import { loginAction, logoutAction, registerAction } from './auth';
 
 function loginData(next?: string) {
   const fd = new FormData();
@@ -90,5 +90,13 @@ describe('registerAction redirect target', () => {
   it('falls back to /dashboard for malicious next', async () => {
     await run('//evil.com');
     expectRedirectTo('/dashboard');
+  });
+});
+
+describe('logoutAction', () => {
+  it('signs out and lands on /login', async () => {
+    vi.clearAllMocks();
+    await logoutAction();
+    expect(signOut).toHaveBeenCalledWith({ redirectTo: '/login' });
   });
 });
