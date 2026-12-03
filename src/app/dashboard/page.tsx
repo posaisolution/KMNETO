@@ -43,7 +43,7 @@ export default async function DashboardPage() {
 
       <header className="relative z-10 border-b border-line bg-surface/90 px-5 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-xl items-center justify-between">
-          <Link href="/" className="text-lg font-bold text-fg">
+          <Link href="/dashboard" className="text-lg font-bold text-fg">
             {messages.app.title}
           </Link>
           <div className="flex items-center gap-5">

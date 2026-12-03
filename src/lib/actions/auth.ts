@@ -106,7 +106,7 @@ export async function loginAction(
 }
 
 export async function logoutAction(): Promise<void> {
-  await signOut({ redirectTo: '/' });
+  await signOut({ redirectTo: '/login' });
 }
 
 export async function forgotPasswordAction(

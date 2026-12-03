@@ -55,4 +55,12 @@ describe('MetricasPage gating', () => {
     await expect(MetricasPage()).rejects.toThrow('REDIRECT:/login?next=%2Fdashboard%2Fmetricas');
     expect(findMany).not.toHaveBeenCalled();
   });
+
+  it('brand logo links to /dashboard, never /', async () => {
+    accesoMock.mockResolvedValue(acceso(true));
+    const { container } = render(await MetricasPage());
+
+    expect(container.querySelector('a[href="/"]')).toBeNull();
+    expect(screen.getByRole('link', { name: 'KmNeto' })).toHaveAttribute('href', '/dashboard');
+  });
 });
