@@ -97,6 +97,20 @@ export async function cancelarSuscripcion({
     return { kind: 'canceled' };
   } catch (error) {
     console.error('cancelarSuscripcion failed:', error);
-    return { kind: 'error' };
   }
+
+  // The PUT failed: the subscription may already be cancelled inside MP.
+  try {
+    const existing = await deps.mp.getPreapproval(user.mpPreapprovalId);
+    if (isCanceledStatus(existing.status)) {
+      await deps.markCancelRequested(user.id, {
+        subscriptionStatus: MP_STATUS_CANCELED,
+        cancelRequestedAt: now,
+      });
+      return { kind: 'canceled' };
+    }
+  } catch (error) {
+    console.error('cancelarSuscripcion status check failed:', error);
+  }
+  return { kind: 'error' };
 }

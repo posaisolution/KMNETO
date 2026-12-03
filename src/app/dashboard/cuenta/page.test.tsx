@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import CuentaPage from './page';
 import { auth } from '@/lib/auth';
 import { getPlanUsuario } from '@/lib/billing/acceso-usuario';
+import { sincronizarUsuario } from '@/lib/billing/sincronizar';
 
 vi.mock('@/lib/auth', () => ({ auth: vi.fn() }));
 vi.mock('@/lib/billing/acceso-usuario', () => ({ getPlanUsuario: vi.fn() }));
@@ -19,7 +20,12 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-const future = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
+vi.mock('@/lib/billing/sincronizar', () => ({ sincronizarUsuario: vi.fn() }));
+vi.mock('@/lib/billing/sincronizar-runtime', () => ({
+  buildSincronizarDeps: vi.fn(() => ({ marker: 'deps' })),
+}));
+
+const future =new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
 
 function plan(overrides: Partial<Awaited<ReturnType<typeof getPlanUsuario>>> = {}) {
   return {
@@ -78,5 +84,46 @@ describe('CuentaPage', () => {
 
     expect(screen.getByText(/pro cancelado · acceso hasta/i)).toBeInTheDocument();
     expect(screen.queryByText(/CANCEL-STUB/)).toBeNull();
+  });
+
+  it('cancelled status (two l) without cancelRequestedAt also shows Pro cancelado', async () => {
+    vi.mocked(getPlanUsuario).mockResolvedValue(
+      plan({ isPro: true, paidUntil: future, status: 'cancelled' }),
+    );
+    render(await CuentaPage());
+
+    expect(screen.getByText(/pro cancelado · acceso hasta/i)).toBeInTheDocument();
+    expect(screen.queryByText(/CANCEL-STUB/)).toBeNull();
+  });
+
+  it('syncs the session user with MP before reading the plan, so fresh state renders', async () => {
+    const order: string[] = [];
+    vi.mocked(sincronizarUsuario).mockImplementation(async () => {
+      order.push('sync');
+      return { ok: true, state: {} as never };
+    });
+    vi.mocked(getPlanUsuario).mockImplementation(async () => {
+      order.push('plan');
+      return plan({ isPro: true, paidUntil: future, status: 'cancelled', cancelRequestedAt: new Date() });
+    });
+    render(await CuentaPage());
+
+    expect(sincronizarUsuario).toHaveBeenCalledWith({
+      userId: 'u1',
+      deps: { marker: 'deps' },
+    });
+    expect(order).toEqual(['sync', 'plan']);
+    expect(screen.getByText(/pro cancelado · acceso hasta/i)).toBeInTheDocument();
+  });
+
+  it('never breaks the page when the sync throws', async () => {
+    vi.mocked(sincronizarUsuario).mockRejectedValue(new Error('mp down'));
+    vi.mocked(getPlanUsuario).mockResolvedValue(
+      plan({ isPro: true, paidUntil: future, status: 'authorized' }),
+    );
+    render(await CuentaPage());
+
+    expect(screen.getByText('Pro')).toBeInTheDocument();
+    expect(screen.getByText(/CANCEL-STUB/)).toBeInTheDocument();
   });
 });

@@ -143,16 +143,41 @@ describe('sincronizarUsuario', () => {
     },
   );
 
-  it('makes no MP call for a user that is already Pro and not pending', async () => {
+  it.each(['canceled', 'cancelled'])(
+    'makes no MP call for a Pro user whose status is already %s',
+    async (subscriptionStatus) => {
+      const { h, deps } = setup({
+        subscriptionStatus,
+        paidUntil: new Date('2026-12-20T00:00:00Z'),
+      });
+      const res = await run(deps);
+      expect(res).toMatchObject({ ok: true, state: { isPro: true } });
+      expect(h.mp.getPreapproval).not.toHaveBeenCalled();
+      expect(h.mp.searchAuthorizedPayments).not.toHaveBeenCalled();
+      expect(h.claim).not.toHaveBeenCalled();
+    },
+  );
+
+  it('syncs a Pro+authorized user (throttled) and records a cancellation made inside MP', async () => {
     const { h, deps } = setup({
       subscriptionStatus: 'authorized',
       paidUntil: new Date('2026-12-20T00:00:00Z'),
     });
+    h.mp.getPreapproval.mockResolvedValue({ id: 'pre-1', status: 'cancelled' });
     const res = await run(deps);
-    expect(res).toMatchObject({ ok: true, state: { isPro: true } });
+    expect(h.claim).toHaveBeenCalledWith('u1', NOW, SYNC_MIN_INTERVAL_MS);
+    expect(h.mp.getPreapproval).toHaveBeenCalledTimes(1);
+    expect(h.user).toMatchObject({ subscriptionStatus: 'cancelled', cancelRequestedAt: NOW });
+    expect(res).toMatchObject({ ok: true, state: { isPro: true, subscriptionStatus: 'cancelled' } });
+  });
+
+  it('does not call MP for a Pro+authorized user when the throttle claim is denied', async () => {
+    const { h, deps } = setup(
+      { subscriptionStatus: 'authorized', paidUntil: new Date('2026-12-20T00:00:00Z') },
+      { claim: false },
+    );
+    await run(deps);
     expect(h.mp.getPreapproval).not.toHaveBeenCalled();
-    expect(h.mp.searchAuthorizedPayments).not.toHaveBeenCalled();
-    expect(h.claim).not.toHaveBeenCalled();
   });
 
   it('still syncs a Pro user whose subscription is pending', async () => {
