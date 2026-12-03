@@ -7,7 +7,7 @@
 // the client.
 
 import type { MpPreapproval } from '@/lib/mercadopago/client';
-import { MP_STATUS_PENDING } from '@/lib/mercadopago/constants';
+import { isCanceledStatus } from '@/lib/mercadopago/constants';
 
 import { tienePro } from './acceso';
 import { buildPreapprovalUpdate } from './cron-handler';
@@ -80,8 +80,9 @@ export async function sincronizarUsuario({
   const preapprovalId = user.mpPreapprovalId;
   if (!preapprovalId) return { ok: true, state: current() };
 
-  // Cost guard: a user that already has Pro and is not waiting on a first payment needs no MP call.
-  if (current().isPro && user.subscriptionStatus !== MP_STATUS_PENDING) {
+  // Cost guard: a Pro user whose subscription is already cancelled has nothing more to learn.
+  // Other Pro states are still checked (throttled) so a cancellation made inside MP is detected.
+  if (current().isPro && isCanceledStatus(user.subscriptionStatus)) {
     return { ok: true, state: current() };
   }
 

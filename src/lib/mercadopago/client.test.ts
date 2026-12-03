@@ -79,7 +79,7 @@ describe('mercadopago client', () => {
     expect(getInit.method).toBe('GET');
     expect(putUrl).toBe('https://api.mercadopago.com/preapproval/pre_1');
     expect(putInit.method).toBe('PUT');
-    expect(JSON.parse(putInit.body as string)).toEqual({ status: 'canceled' });
+    expect(JSON.parse(putInit.body as string)).toEqual({ status: 'cancelled' });
   });
 
   it('fetches authorized payments and payments', async () => {

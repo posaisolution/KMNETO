@@ -18,9 +18,11 @@ export const PRO_BACK_PATH = '/pro/confirmando';
 /** Preapproval statuses the app reasons about; everything else is opaque. */
 export const MP_STATUS_PENDING = 'pending';
 export const MP_STATUS_AUTHORIZED = 'authorized';
-export const MP_STATUS_CANCELED = 'canceled';
-const MP_STATUS_CANCELLED_ALT = 'cancelled';
+// Mercado Pago accepts (and returns) "cancelled" with two l's; "canceled" is
+// rejected on PUT. Older rows may still hold the single-l spelling.
+export const MP_STATUS_CANCELED = 'cancelled';
+const MP_STATUS_CANCELED_LEGACY = 'canceled';
 
 export function isCanceledStatus(status: string | null | undefined): boolean {
-  return status === MP_STATUS_CANCELED || status === MP_STATUS_CANCELLED_ALT;
+  return status === MP_STATUS_CANCELED || status === MP_STATUS_CANCELED_LEGACY;
 }

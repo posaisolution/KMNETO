@@ -22,7 +22,7 @@ function makeDeps(overrides: { trialDays?: number } = {}) {
         init_point: 'https://mp/old',
         status: 'pending',
       })),
-      cancelPreapproval: vi.fn(async (): Promise<MpPreapproval> => ({ id: 'pre_old', status: 'canceled' })),
+      cancelPreapproval: vi.fn(async (): Promise<MpPreapproval> => ({ id: 'pre_old', status: 'cancelled' })),
     },
     saveSubscription: vi.fn<(id: string, data: unknown) => Promise<void>>(async () => undefined),
     markCancelRequested: vi.fn<(id: string, data: unknown) => Promise<void>>(async () => undefined),
@@ -124,10 +124,54 @@ describe('cancelarSuscripcion', () => {
     expect(result).toEqual({ kind: 'canceled' });
     expect(deps.mp.cancelPreapproval).toHaveBeenCalledWith('pre_old');
     expect(deps.markCancelRequested).toHaveBeenCalledWith('user_1', {
-      subscriptionStatus: 'canceled',
+      subscriptionStatus: 'cancelled',
       cancelRequestedAt: now,
     });
     expect(JSON.stringify(deps.markCancelRequested.mock.calls)).not.toContain('paidUntil');
+  });
+
+  it('records the cancellation when the PUT fails but MP already reports it cancelled', async () => {
+    const deps = makeDeps();
+    deps.mp.cancelPreapproval.mockRejectedValue(new Error('boom'));
+    deps.mp.getPreapproval.mockResolvedValue({ id: 'pre_old', status: 'cancelled' });
+    const now = new Date('2026-12-01T10:00:00Z');
+    const result = await cancelarSuscripcion({
+      user: { ...baseUser, mpPreapprovalId: 'pre_old' },
+      deps,
+      now,
+    });
+    expect(result).toEqual({ kind: 'canceled' });
+    expect(deps.mp.getPreapproval).toHaveBeenCalledWith('pre_old');
+    expect(deps.markCancelRequested).toHaveBeenCalledWith('user_1', {
+      subscriptionStatus: 'cancelled',
+      cancelRequestedAt: now,
+    });
+  });
+
+  it('returns error when the PUT fails and MP is not cancelled', async () => {
+    const deps = makeDeps();
+    deps.mp.cancelPreapproval.mockRejectedValue(new Error('boom'));
+    deps.mp.getPreapproval.mockResolvedValue({ id: 'pre_old', status: 'authorized' });
+    const result = await cancelarSuscripcion({
+      user: { ...baseUser, mpPreapprovalId: 'pre_old' },
+      deps,
+      now: new Date(),
+    });
+    expect(result).toEqual({ kind: 'error' });
+    expect(deps.markCancelRequested).not.toHaveBeenCalled();
+  });
+
+  it('returns error when the PUT and the follow-up read both fail', async () => {
+    const deps = makeDeps();
+    deps.mp.cancelPreapproval.mockRejectedValue(new Error('boom'));
+    deps.mp.getPreapproval.mockRejectedValue(new Error('boom2'));
+    const result = await cancelarSuscripcion({
+      user: { ...baseUser, mpPreapprovalId: 'pre_old' },
+      deps,
+      now: new Date(),
+    });
+    expect(result).toEqual({ kind: 'error' });
+    expect(deps.markCancelRequested).not.toHaveBeenCalled();
   });
 
   it('returns error without saving when there is no subscription', async () => {

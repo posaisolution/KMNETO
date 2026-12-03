@@ -6,6 +6,8 @@ import { InstallAppButton } from '@/components/install-app-button';
 import { CancelarSuscripcion } from '@/components/pro/cancelar-suscripcion';
 import { auth } from '@/lib/auth';
 import { getPlanUsuario } from '@/lib/billing/acceso-usuario';
+import { sincronizarUsuario } from '@/lib/billing/sincronizar';
+import { buildSincronizarDeps } from '@/lib/billing/sincronizar-runtime';
 import { estadoPlan, puedeCancelar, type PlanUser } from '@/lib/billing/plan';
 import { env } from '@/lib/env';
 import { formatearFecha } from '@/lib/format-date';
@@ -23,6 +25,15 @@ export default async function CuentaPage() {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?next=%2Fdashboard%2Fcuenta');
 
+  // Best effort: pick up a cancellation (or payment) made inside Mercado Pago.
+  // Throttled and cost-guarded inside sincronizarUsuario; never breaks the page.
+  try {
+    await sincronizarUsuario({ userId: session.user.id, deps: buildSincronizarDeps() });
+  } catch {
+    // Render with the stored state.
+  }
+
+  // Read after the sync so the fresh state renders.
   const plan = await getPlanUsuario(session.user.id);
   const user: PlanUser = {
     paidUntil: plan.paidUntil,
