@@ -50,12 +50,8 @@ Mercado Pago puede no entregar el webhook (en sandbox pasó). Hay tres caminos q
 Ruta: `GET /api/cron/revisar-suscripciones`, con el encabezado `Authorization: Bearer <CRON_SECRET>`.
 Corrige estado y `paidUntil` de usuarios que vencen en 3 días o ya vencieron y envía el aviso de acceso perdido.
 
-- **Vercel:** crea un `vercel.json` (no se incluye en el repo para no atar el proyecto a un host):
-  ```json
-  { "crons": [{ "path": "/api/cron/revisar-suscripciones", "schedule": "0 9 * * *" }] }
-  ```
-  Vercel envía `Authorization: Bearer $CRON_SECRET` automáticamente cuando `CRON_SECRET` está definida. El plan Hobby permite una ejecución al día.
-- **Hetzner / Coolify:** tarea programada diaria con
+- **Vercel:** el repo incluye `vercel.json` con la ejecución diaria a las 9:00 UTC. Define `CRON_SECRET` en Vercel (Preview y Production); Vercel envía `Authorization: Bearer $CRON_SECRET` automáticamente. El plan Hobby permite una ejecución al día, sin hora exacta.
+- **Hetzner / Hostinger / Coolify:** `vercel.json` se ignora fuera de Vercel. Crea una tarea programada diaria con
   `curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<tu-dominio>/api/cron/revisar-suscripciones`.
 
 ## 5. Cómo probar con usuarios de prueba
