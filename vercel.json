@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/cron/revisar-suscripciones", "schedule": "0 9 * * *" }
+  ]
+}
