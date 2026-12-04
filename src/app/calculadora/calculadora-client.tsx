@@ -98,6 +98,8 @@ type CalculadoraClientProps = {
   showHistoryLink?: boolean;
   /** Guardar es Pro; el servidor lo vuelve a comprobar en cada acción. */
   canSave?: boolean;
+  /** No se pudo leer el plan: no sabemos si es Pro, así que no se ofrece activarlo. */
+  planUnavailable?: boolean;
 };
 
 export default function CalculadoraClient({
@@ -110,6 +112,7 @@ export default function CalculadoraClient({
   backHref = "/",
   showHistoryLink = false,
   canSave = false,
+  planUnavailable = false,
 }: CalculadoraClientProps) {
   const [values, setValues] = useState<Record<string, string>>(initialValues ?? {});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -397,6 +400,7 @@ export default function CalculadoraClient({
               periodoId={periodoId}
               fechaInicio={initialFechaInicio}
               canSave={canSave}
+              planUnavailable={planUnavailable}
             />
           )}
 
@@ -420,6 +424,7 @@ function ResultadosSection({
   periodoId,
   fechaInicio,
   canSave,
+  planUnavailable,
 }: {
   entrada: EntradaPeriodo;
   resultado: ResultadoPeriodo;
@@ -427,6 +432,7 @@ function ResultadosSection({
   periodoId?: string;
   fechaInicio?: string;
   canSave: boolean;
+  planUnavailable: boolean;
 }) {
   const [metricaActiva, setMetricaActiva] = useState<MetricaId | null>(null);
 
@@ -551,7 +557,11 @@ function ResultadosSection({
         </div>
       </div>
 
-      {canSave ? (
+      {planUnavailable ? (
+        <p role="status" className="mt-4 text-center text-sm text-muted">
+          {messages.dashboard.planUnavailable}
+        </p>
+      ) : canSave ? (
         <SavePeriodoButton
           entrada={entrada}
           tipo={tipo}

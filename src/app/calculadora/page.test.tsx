@@ -303,6 +303,23 @@ describe('CalculadoraPage — guardar es Pro', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('si no se puede leer el plan, calcula sin guardar y no pide activar Pro', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockRejectedValueOnce(new Error('db down'));
+
+    await calcularEnPagina();
+
+    expect(screen.getByText(/ganancia neta/i)).toBeInTheDocument();
+    expect(screen.getByText(/no pudimos comprobar tu plan/i)).toBeInTheDocument();
+    expect(guardar()).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /activa pro para guardar/i }),
+    ).not.toBeInTheDocument();
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it.each([
     ['pro', /activa pro para guardar/i, '/pro'],
     ['auth', /entrar/i, '/login'],

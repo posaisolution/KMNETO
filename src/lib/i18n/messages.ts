@@ -385,6 +385,8 @@ export const messages = {
     savePeriod: 'Guardar en mi historial',
     activateToSave: 'Activa Pro para guardar',
     sessionExpired: 'Tu sesión terminó.',
+    planUnavailable:
+      'No pudimos comprobar tu plan, así que por ahora no puedes guardar. Intenta más tarde.',
     saved: 'Guardado en tu historial',
     saveError: 'No se pudo guardar. Inténtalo de nuevo.',
     savedAt: 'Guardado',
