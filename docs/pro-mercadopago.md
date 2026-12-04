@@ -57,7 +57,7 @@ Corrige estado y `paidUntil` de usuarios que vencen en 3 días o ya vencieron y 
 ## 5. Cómo probar con usuarios de prueba
 
 1. En "Cuentas de prueba" del panel crea un **vendedor** (el dueño de la app) y un **comprador** de prueba, ambos de México. Usa las credenciales de prueba del vendedor como `MP_ACCESS_TOKEN`.
-2. Registra un usuario en la app. Verifica que `/dashboard/metricas` muestra el candado y que el historial se limita a 10 registros.
+2. Registra un usuario en la app. Verifica que `/dashboard/metricas` muestra el candado, que `/dashboard` muestra lo que incluye Pro y que la calculadora ofrece "Activa Pro para guardar" en lugar de guardar.
 3. Toca "Activar KmNeto Pro". Sin sesión, te lleva a registro/login y regresa al pago automáticamente.
 4. En Mercado Pago, paga con la cuenta compradora de prueba y una tarjeta de prueba (lista en la documentación de Mercado Pago, sección de pruebas). Si Mercado Pago rechaza el correo, prueba usando como `payer_email` el correo de la cuenta compradora de prueba.
 5. Vuelves a `/pro/confirmando`: "Estamos confirmando tu pago…" y luego "¡Listo, ya eres Pro!" cuando llegue el webhook.
@@ -93,5 +93,5 @@ La documentación de Mercado Pago no confirma estos puntos; el código es defens
 - Cron: `src/app/api/cron/revisar-suscripciones/route.ts`, `cron-handler.ts`, `recuperar-pagos.ts`.
 - Avisos por correo: `src/lib/billing/avisos.ts`, `src/lib/email.ts`.
 - Pantallas: `src/app/pro/`, `src/app/pro/confirmando/`, `src/app/dashboard/cuenta/`, `src/components/pro/`, `src/components/plan-banner.tsx`.
-- Control de acceso en el servidor: `src/lib/billing/acceso-usuario.ts` (`getAccesoPro`, `requirePro`), `src/lib/historial.ts`.
+- Control de acceso en el servidor: `src/lib/billing/acceso-usuario.ts` (`getAccesoPro`, `requirePro`). Crear y editar jornadas exige Pro (`src/lib/actions/periodos.ts`); verlas y eliminarlas no.
 - Redirección segura tras login/registro: `src/lib/safe-next-path.ts`.

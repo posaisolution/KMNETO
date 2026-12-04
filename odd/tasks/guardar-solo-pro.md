@@ -20,7 +20,7 @@ Constraints: es-MX strings in message files; do not touch `.env.example` or `pub
 - [x] T2 savePeriodoAction and updatePeriodoAction require Pro (RED 6 failing, GREEN 9/9; commit T1 d7709d8)
 - [x] T3 Calculator: "Activa Pro para guardar" without Pro (RED 4 failing, GREEN 20/20; commit T2 36a2a4f)
 - [x] T4 Dashboard and edit page: no 10-record limit, read-only without Pro, Pro pitch when empty (RED 7 failing, GREEN 25/25; commit T3 7630081)
-- [ ] T5 Copy, privacy notice and docs
+- [x] T5 Copy, privacy notice and docs (copy only, no new test; commit T4 bde2838)
 
 ## Acceptance criteria
 - New account without `next` lands on /pro and can continue to /dashboard.
@@ -32,3 +32,5 @@ Constraints: es-MX strings in message files; do not touch `.env.example` or `pub
 
 ## Progress and evidence
 - Note: `docs/lanzamiento.md` exists only on docs/launch-checklist (commit d4bb672), not on main.
+- Final run: typecheck clean, lint clean, `npm test` 480 passed (52 files), build succeeded. Native review: not run.
+- Pending: update docs/lanzamiento.md line 44 once it reaches main; manual check in a browser.
