@@ -77,9 +77,9 @@ describe('registerAction redirect target', () => {
     await expect(registerAction(null, registerData(next))).rejects.toThrow(/^REDIRECT:/);
   }
 
-  it('defaults to /dashboard without next', async () => {
+  it('defaults to the plan screen without next', async () => {
     await run();
-    expectRedirectTo('/dashboard');
+    expectRedirectTo('/pro');
   });
 
   it('uses a safe next', async () => {
@@ -87,9 +87,9 @@ describe('registerAction redirect target', () => {
     expectRedirectTo('/pro?auto=1');
   });
 
-  it('falls back to /dashboard for malicious next', async () => {
+  it('falls back to /pro for malicious next', async () => {
     await run('//evil.com');
-    expectRedirectTo('/dashboard');
+    expectRedirectTo('/pro');
   });
 });
 

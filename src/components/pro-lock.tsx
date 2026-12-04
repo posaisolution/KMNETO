@@ -4,11 +4,13 @@ import { messages } from '@/lib/i18n/messages';
 
 interface ProLockProps {
   title?: string;
-  body: string;
+  body?: string;
+  /** What Pro includes, listed under the title. */
+  items?: readonly string[];
 }
 
 /** Reusable locked-feature card with a CTA to the Pro screen. Server-safe. */
-export function ProLock({ title, body }: ProLockProps) {
+export function ProLock({ title, body, items }: ProLockProps) {
   return (
     <section className="rounded-3xl border border-dashed border-line-strong bg-surface p-6 text-center">
       <svg
@@ -25,7 +27,19 @@ export function ProLock({ title, body }: ProLockProps) {
         <path d="M8 11V7a4 4 0 0 1 8 0v4" />
       </svg>
       {title ? <h2 className="mt-3 text-base font-semibold text-fg">{title}</h2> : null}
-      <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+      {body ? <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p> : null}
+      {items ? (
+        <ul className="mt-3 space-y-2 text-left text-sm text-fg">
+          {items.map((item) => (
+            <li key={item} className="flex items-start gap-3">
+              <span aria-hidden="true" className="font-bold text-gain">
+                ✓
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <Link
         href="/pro"
         className="mt-5 inline-block rounded-2xl bg-gain px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"

@@ -7,7 +7,7 @@ import { useState, useTransition } from 'react';
 import { deletePeriodoAction } from '@/lib/actions/periodos';
 import { messages } from '@/lib/i18n/messages';
 
-export function PeriodoActions({ id }: { id: string }) {
+export function PeriodoActions({ id, canEdit }: { id: string; canEdit: boolean }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,12 +63,14 @@ export function PeriodoActions({ id }: { id: string }) {
 
   return (
     <div className="mt-3 flex items-center gap-4 border-t border-line pt-3">
-      <Link
-        href={`/dashboard/periodos/${id}`}
-        className="text-xs font-semibold text-muted underline-offset-2 transition hover:text-fg hover:underline"
-      >
-        {messages.dashboard.editPeriod}
-      </Link>
+      {canEdit ? (
+        <Link
+          href={`/dashboard/periodos/${id}`}
+          className="text-xs font-semibold text-muted underline-offset-2 transition hover:text-fg hover:underline"
+        >
+          {messages.dashboard.editPeriod}
+        </Link>
+      ) : null}
       <button
         type="button"
         onClick={() => setConfirming(true)}

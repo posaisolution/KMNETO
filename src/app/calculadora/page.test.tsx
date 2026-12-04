@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import CalculadoraClient from './calculadora-client';
 import CalculadoraPage from './page';
 import { auth } from '@/lib/auth';
+import { savePeriodoAction } from '@/lib/actions/periodos';
+import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 
 vi.mock('@/lib/actions/periodos', () => ({
   savePeriodoAction: vi.fn(async () => ({ ok: false, reason: 'auth' })),
@@ -17,7 +19,12 @@ vi.mock('@/lib/auth', () => ({
   auth: vi.fn(async () => null),
 }));
 
+vi.mock('@/lib/billing/acceso-usuario', () => ({
+  getAccesoPro: vi.fn(async () => ({ isPro: false })),
+}));
+
 const authMock = vi.mocked(auth);
+const accesoMock = vi.mocked(getAccesoPro);
 
 function fillRequiredRealValues() {
   fireEvent.change(screen.getByLabelText(/viajes del período/i), {
@@ -254,5 +261,76 @@ describe('CalculadoraPage — navegación de regreso', () => {
 
     expect(screen.getByRole('link', { name: /volver/i })).toHaveAttribute('href', '/');
     expect(screen.queryByRole('link', { name: /tu historial/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('CalculadoraPage — guardar es Pro', () => {
+  async function calcularEnPagina() {
+    render(await CalculadoraPage());
+    fillRequiredRealValues();
+    fillRealCosts();
+    calcular();
+  }
+
+  const guardar = () => screen.queryByRole('button', { name: /guardar en mi historial/i });
+
+  it.each([
+    ['sin sesión', null],
+    ['con sesión sin Pro', { user: { id: 'user-1' } }],
+  ])('%s calcula y ofrece activar Pro en lugar de guardar', async (_caso, session) => {
+    authMock.mockResolvedValue(session as never);
+    accesoMock.mockResolvedValue({ isPro: false } as never);
+
+    await calcularEnPagina();
+
+    expect(screen.getByText(/ganancia neta/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /activa pro para guardar/i })).toHaveAttribute(
+      'href',
+      '/pro',
+    );
+    expect(guardar()).not.toBeInTheDocument();
+  });
+
+  it('con Pro muestra el botón de guardar', async () => {
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockResolvedValue({ isPro: true } as never);
+
+    await calcularEnPagina();
+
+    expect(guardar()).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /activa pro para guardar/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('si no se puede leer el plan, calcula sin guardar y no pide activar Pro', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockRejectedValueOnce(new Error('db down'));
+
+    await calcularEnPagina();
+
+    expect(screen.getByText(/ganancia neta/i)).toBeInTheDocument();
+    expect(screen.getByText(/no pudimos comprobar tu plan/i)).toBeInTheDocument();
+    expect(guardar()).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /activa pro para guardar/i }),
+    ).not.toBeInTheDocument();
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it.each([
+    ['pro', /activa pro para guardar/i, '/pro'],
+    ['auth', /entrar/i, '/login'],
+  ] as const)('si el servidor responde "%s" ofrece la salida', async (reason, name, href) => {
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockResolvedValue({ isPro: true } as never);
+    vi.mocked(savePeriodoAction).mockResolvedValueOnce({ ok: false, reason });
+
+    await calcularEnPagina();
+    fireEvent.click(guardar()!);
+
+    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', href);
   });
 });

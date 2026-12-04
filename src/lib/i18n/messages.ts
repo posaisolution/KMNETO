@@ -83,7 +83,7 @@ export const messages = {
         {
           question: '¿Mis datos se guardan?',
           answer:
-            'El cálculo es gratis y no necesitas cuenta. Si creas una cuenta, guardamos tus cálculos para mostrarte tu historial y tus promedios.',
+            'El cálculo es gratis y no necesitas cuenta. Guardar tus jornadas es parte de KmNeto Pro: con Pro las guardamos para mostrarte tu historial y tus promedios.',
         },
         {
           question: '¿Puedo calcular una semana?',
@@ -209,6 +209,7 @@ export const messages = {
       title: 'KmNeto Pro',
       subtitle: 'Todo lo que necesitas para saber cuánto ganas de verdad, semana tras semana.',
       benefits: [
+        'Guarda y corrige tus jornadas',
         'Historial completo, sin límite',
         'Promedios por semana y por mes',
         'Tus mejores días y horarios',
@@ -218,6 +219,7 @@ export const messages = {
       cta: 'Activar KmNeto Pro',
       ctaPending: 'Abriendo el pago…',
       haveAccount: 'Ya tengo cuenta',
+      continueFree: 'Seguir sin Pro',
       alreadyProTitle: 'Ya eres Pro',
       alreadyProBody: 'Tu plan Pro está activo.',
       manage: 'Ver mi cuenta',
@@ -252,7 +254,7 @@ export const messages = {
       accessLost: {
         subject: 'Ya no tienes KmNeto Pro',
         title: 'Ya no tienes Pro',
-        body: 'Tu acceso a Pro terminó. Tus datos se conservan: puedes seguir usando la calculadora y ver tu historial reciente.',
+        body: 'Tu acceso a Pro terminó. Tus datos se conservan: puedes seguir usando la calculadora y ver o eliminar tus jornadas guardadas.',
         cta: 'Reactivar Pro',
       },
     },
@@ -296,9 +298,7 @@ export const messages = {
       metricasTitle: 'Métricas con KmNeto Pro',
       metricasBody:
         'Mira tus promedios, tus mejores días y fija tu meta semanal para saber cuánto te falta.',
-      historialBody: 'Con Pro ves todo tu historial, sin límite.',
-      hiddenRecords: (n: number) =>
-        n === 1 ? '1 registro más con Pro' : `${n} registros más con Pro`,
+      includesTitle: 'Con KmNeto Pro tienes',
     },
   },
 
@@ -324,11 +324,11 @@ export const messages = {
     },
     register: {
       title: 'Crea tu cuenta',
-      subtitle: 'Gratis. Solo necesitas tu correo para guardar tus cálculos.',
+      subtitle: 'Crear tu cuenta es gratis. Guardar tus jornadas es parte de KmNeto Pro.',
       submit: 'Crear cuenta',
       hasAccount: '¿Ya tienes cuenta?',
       loginLink: 'Entra aquí',
-      privacy: 'Al crear tu cuenta aceptas que guardemos tus cálculos para mostrarte tu historial.',
+      privacy: 'Al crear tu cuenta aceptas nuestro uso de tus datos. Con KmNeto Pro guardamos tus cálculos para mostrarte tu historial.',
     },
     forgot: {
       title: 'Recupera tu contraseña',
@@ -383,7 +383,10 @@ export const messages = {
     },
     logout: 'Salir',
     savePeriod: 'Guardar en mi historial',
-    savePeriodHint: 'Crea una cuenta gratis para guardar este cálculo.',
+    activateToSave: 'Activa Pro para guardar',
+    sessionExpired: 'Tu sesión terminó.',
+    planUnavailable:
+      'No pudimos comprobar tu plan, así que por ahora no puedes guardar. Intenta más tarde.',
     saved: 'Guardado en tu historial',
     saveError: 'No se pudo guardar. Inténtalo de nuevo.',
     savedAt: 'Guardado',
@@ -464,7 +467,7 @@ export const messages = {
 
   privacidad: {
     title: 'Aviso de privacidad',
-    updated: 'Última actualización: noviembre de 2026',
+    updated: 'Última actualización: diciembre de 2026',
     intro:
       'Este aviso explica qué datos guarda KmNeto, para qué los usa y cómo puedes controlarlos. Está escrito para que se entienda, no para esconder nada.',
     sections: [
@@ -474,7 +477,7 @@ export const messages = {
       },
       {
         title: 'Qué datos guardamos',
-        body: 'Solo si creas una cuenta: tu correo electrónico, tu nombre si decides escribirlo y una contraseña cifrada que ni nosotros podemos leer. Además guardamos los cálculos que decidas guardar: viajes, horas, kilómetros, ingresos y gastos del período. No pedimos teléfono, dirección, RFC, CURP ni datos de tu vehículo.',
+        body: 'Solo si creas una cuenta: tu correo electrónico, tu nombre si decides escribirlo y una contraseña cifrada que ni nosotros podemos leer. Además, con KmNeto Pro guardamos los cálculos que decidas guardar: viajes, horas, kilómetros, ingresos y gastos del período. Si tu plan Pro termina, las jornadas ya guardadas se conservan. No pedimos teléfono, dirección, RFC, CURP ni datos de tu vehículo.',
       },
       {
         title: 'Para qué los usamos',

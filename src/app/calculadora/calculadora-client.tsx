@@ -96,6 +96,10 @@ type CalculadoraClientProps = {
   backHref?: string;
   /** La liga al historial solo tiene sentido con una sesión iniciada. */
   showHistoryLink?: boolean;
+  /** Guardar es Pro; el servidor lo vuelve a comprobar en cada acción. */
+  canSave?: boolean;
+  /** No se pudo leer el plan: no sabemos si es Pro, así que no se ofrece activarlo. */
+  planUnavailable?: boolean;
 };
 
 export default function CalculadoraClient({
@@ -107,6 +111,8 @@ export default function CalculadoraClient({
   initialFechaInicio,
   backHref = "/",
   showHistoryLink = false,
+  canSave = false,
+  planUnavailable = false,
 }: CalculadoraClientProps) {
   const [values, setValues] = useState<Record<string, string>>(initialValues ?? {});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -393,6 +399,8 @@ export default function CalculadoraClient({
               tipo={periodo}
               periodoId={periodoId}
               fechaInicio={initialFechaInicio}
+              canSave={canSave}
+              planUnavailable={planUnavailable}
             />
           )}
 
@@ -415,12 +423,16 @@ function ResultadosSection({
   tipo,
   periodoId,
   fechaInicio,
+  canSave,
+  planUnavailable,
 }: {
   entrada: EntradaPeriodo;
   resultado: ResultadoPeriodo;
   tipo: Periodo;
   periodoId?: string;
   fechaInicio?: string;
+  canSave: boolean;
+  planUnavailable: boolean;
 }) {
   const [metricaActiva, setMetricaActiva] = useState<MetricaId | null>(null);
 
@@ -545,17 +557,36 @@ function ResultadosSection({
         </div>
       </div>
 
-      <SavePeriodoButton
-        entrada={entrada}
-        tipo={tipo}
-        periodoId={periodoId}
-        fechaInicio={fechaInicio}
-      />
+      {planUnavailable ? (
+        <p role="status" className="mt-4 text-center text-sm text-muted">
+          {messages.dashboard.planUnavailable}
+        </p>
+      ) : canSave ? (
+        <SavePeriodoButton
+          entrada={entrada}
+          tipo={tipo}
+          periodoId={periodoId}
+          fechaInicio={fechaInicio}
+        />
+      ) : (
+        <ActivarProParaGuardar />
+      )}
     </section>
   );
 }
 
-type SaveState = "idle" | "saving" | "saved" | "auth" | "error";
+type SaveState = "idle" | "saving" | "saved" | "auth" | "pro" | "error";
+
+function ActivarProParaGuardar() {
+  return (
+    <Link
+      href="/pro"
+      className="mt-4 block w-full rounded-xl border border-gain bg-gain-soft px-4 py-3.5 text-center text-base font-semibold text-gain transition hover:bg-gain hover:text-white"
+    >
+      {messages.dashboard.activateToSave}
+    </Link>
+  );
+}
 
 function SavePeriodoButton({
   entrada,
@@ -606,8 +637,8 @@ function SavePeriodoButton({
           return;
         }
         setState("saved");
-      } else if (result.reason === "auth") {
-        setState("auth");
+      } else if (result.reason === "auth" || result.reason === "pro") {
+        setState(result.reason);
       } else {
         setState("error");
       }
@@ -625,15 +656,20 @@ function SavePeriodoButton({
     );
   }
 
+  // Pro can lapse while the page is open.
+  if (state === "pro") {
+    return <ActivarProParaGuardar />;
+  }
+
   if (state === "auth") {
     return (
       <div className="mt-4 rounded-2xl border border-line bg-surface-2 px-4 py-3 text-center text-sm text-muted">
-        {messages.dashboard.savePeriodHint}{" "}
+        {messages.dashboard.sessionExpired}{" "}
         <Link
-          href="/registro"
+          href="/login"
           className="font-semibold text-gain underline underline-offset-2"
         >
-          {messages.auth.login.registerLink}
+          {messages.nav.entrar}
         </Link>
       </div>
     );

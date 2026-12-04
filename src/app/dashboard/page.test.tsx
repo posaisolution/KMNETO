@@ -10,13 +10,14 @@ vi.mock('@/lib/auth', () => ({ auth: vi.fn() }));
 vi.mock('@/lib/billing/acceso-usuario', () => ({ getAccesoPro: vi.fn() }));
 vi.mock('@/lib/actions/auth', () => ({ logoutAction: vi.fn() }));
 vi.mock('@/components/dashboard/periodo-actions', () => ({
-  PeriodoActions: () => null,
+  PeriodoActions: ({ canEdit }: { canEdit: boolean }) => (
+    <span data-testid="actions" data-can-edit={String(canEdit)} />
+  ),
 }));
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     periodo: {
       findMany: vi.fn(async () => []),
-      count: vi.fn(async () => 14),
     },
   },
 }));
@@ -28,7 +29,24 @@ vi.mock('next/navigation', () => ({
 
 const accesoMock = vi.mocked(getAccesoPro);
 const findMany = vi.mocked(prisma.periodo.findMany);
-const count = vi.mocked(prisma.periodo.count);
+
+const periodo = {
+  id: 'p1',
+  tipo: 'dia',
+  fechaInicio: new Date('2026-12-01T12:00:00Z'),
+  viajes: 10,
+  horasConectado: 8,
+  km: 100,
+  ingresoPlataforma: 900,
+  propinasYEfectivo: null,
+  rentaPeriodo: null,
+  celularRecargasPeriodo: null,
+  gastoRealGasolina: 200,
+  rendimientoKmPorLitro: null,
+  precioLitro: null,
+  otrosGastosPeriodo: null,
+  imprevistos: [],
+};
 
 function acceso(isPro: boolean) {
   return { isPro, paidUntil: null, status: null, inGrace: false };
@@ -40,25 +58,35 @@ describe('DashboardPage history gating', () => {
     vi.mocked(auth).mockResolvedValue({ user: { id: 'u1', name: 'Ana' } } as never);
   });
 
-  it('caps the query at 10 and shows the hidden-count notice for non-Pro', async () => {
+  it.each([false, true])('shows saved records; editing only with Pro (%s)', async (isPro) => {
+    accesoMock.mockResolvedValue(acceso(isPro));
+    findMany.mockResolvedValueOnce([periodo] as never);
+    render(await DashboardPage());
+
+    expect(findMany.mock.calls[0]?.[0]).not.toHaveProperty('take');
+    expect(screen.getByTestId('actions')).toHaveAttribute('data-can-edit', String(isPro));
+    expect(screen.queryByText(/registros más con pro/i)).toBeNull();
+    expect(screen.queryByRole('link', { name: /activar kmneto pro/i })).toBeNull();
+  });
+
+  it('without Pro and without records: shows what Pro includes and the activate button', async () => {
     accesoMock.mockResolvedValue(acceso(false));
     render(await DashboardPage());
 
-    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 10 }));
-    expect(count).toHaveBeenCalled();
-    expect(screen.getByText(/4 registros más con pro/i)).toBeInTheDocument();
+    expect(screen.getByText(/historial completo/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /activar kmneto pro/i })).toHaveAttribute(
       'href',
       '/pro',
     );
+    expect(screen.queryByText(/todavía no guardas/i)).toBeNull();
   });
 
-  it('does not cap nor show the notice for Pro', async () => {
+  it('Pro without records keeps the usual empty state', async () => {
     accesoMock.mockResolvedValue(acceso(true));
     render(await DashboardPage());
 
-    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 50 }));
-    expect(screen.queryByText(/registros más con pro/i)).toBeNull();
+    expect(screen.getByText(/todavía no guardas/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /activar kmneto pro/i })).toBeNull();
   });
 
   it('brand logo stays inside the app (links to /dashboard, never /)', async () => {

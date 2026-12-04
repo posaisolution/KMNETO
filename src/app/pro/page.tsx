@@ -64,7 +64,15 @@ export default async function ProPage({
             </Link>
           </section>
         ) : userId ? (
-          <ActivarPro autoStart={params.auto === '1'} />
+          <div className="space-y-3">
+            <ActivarPro autoStart={params.auto === '1'} />
+            <Link
+              href="/dashboard"
+              className="flex min-h-12 w-full items-center justify-center rounded-2xl border border-line-strong bg-surface px-5 py-3 text-base font-semibold text-fg"
+            >
+              {copy.continueFree}
+            </Link>
+          </div>
         ) : (
           <div className="space-y-3">
             <Link
