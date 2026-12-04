@@ -27,13 +27,9 @@ export default async function DashboardPage() {
     redirect('/login');
   }
 
-  // Pro status is read from the DB (not the JWT). The free cap is applied in the query.
+  // Pro status is read from the DB (not the JWT).
   const acceso = await getAccesoPro(session.user.id);
-  const { periodos, ocultos } = await cargarHistorial(
-    prisma,
-    session.user.id,
-    acceso.isPro,
-  );
+  const periodos = await cargarHistorial(prisma, session.user.id);
 
   const nombre = session.user.name?.split(' ')[0] ?? session.user.email ?? '';
 
@@ -92,7 +88,12 @@ export default async function DashboardPage() {
             {messages.dashboard.metricsLink}
           </Link>
 
-          {periodos.length === 0 ? (
+          {periodos.length === 0 && !acceso.isPro ? (
+            <ProLock
+              title={messages.plan.lock.includesTitle}
+              items={messages.plan.pro.benefits}
+            />
+          ) : periodos.length === 0 ? (
             <section className="rounded-3xl border border-dashed border-line-strong bg-surface p-8 text-center">
               <h2 className="text-base font-semibold text-fg">
                 {messages.dashboard.empty.title}
@@ -152,19 +153,12 @@ export default async function DashboardPage() {
                       </div>
                     </dl>
 
-                    <PeriodoActions id={periodo.id} />
+                    <PeriodoActions id={periodo.id} canEdit={acceso.isPro} />
                   </li>
                 );
               })}
             </ul>
           )}
-
-          {!acceso.isPro && ocultos > 0 ? (
-            <ProLock
-              title={messages.plan.lock.hiddenRecords(ocultos)}
-              body={messages.plan.lock.historialBody}
-            />
-          ) : null}
         </div>
       </main>
     </div>

@@ -297,9 +297,7 @@ export const messages = {
       metricasTitle: 'Métricas con KmNeto Pro',
       metricasBody:
         'Mira tus promedios, tus mejores días y fija tu meta semanal para saber cuánto te falta.',
-      historialBody: 'Con Pro ves todo tu historial, sin límite.',
-      hiddenRecords: (n: number) =>
-        n === 1 ? '1 registro más con Pro' : `${n} registros más con Pro`,
+      includesTitle: 'Con KmNeto Pro tienes',
     },
   },
 

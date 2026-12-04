@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 
 import CalculadoraClient from '@/app/calculadora/calculadora-client';
 import { auth } from '@/lib/auth';
+import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { messages } from '@/lib/i18n/messages';
 import { entradaAValores, modoGasolina } from '@/lib/periodo-form';
 import { aEntrada } from '@/lib/periodos';
@@ -24,6 +25,11 @@ export default async function EditarPeriodoPage({
 
   if (!session?.user?.id) {
     redirect('/login');
+  }
+
+  // Editing is Pro only; the update action enforces it again.
+  if (!(await getAccesoPro(session.user.id)).isPro) {
+    redirect('/pro');
   }
 
   const periodo = await prisma.periodo.findFirst({

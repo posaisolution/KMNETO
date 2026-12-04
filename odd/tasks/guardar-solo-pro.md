@@ -19,7 +19,7 @@ Constraints: es-MX strings in message files; do not touch `.env.example` or `pub
 - [x] T1 Registration lands on /pro (safe `next` respected); /pro shows "Seguir sin Pro" (RED 3 failing, GREEN)
 - [x] T2 savePeriodoAction and updatePeriodoAction require Pro (RED 6 failing, GREEN 9/9; commit T1 d7709d8)
 - [x] T3 Calculator: "Activa Pro para guardar" without Pro (RED 4 failing, GREEN 20/20; commit T2 36a2a4f)
-- [ ] T4 Dashboard and edit page: no 10-record limit, read-only without Pro, Pro pitch when empty
+- [x] T4 Dashboard and edit page: no 10-record limit, read-only without Pro, Pro pitch when empty (RED 7 failing, GREEN 25/25; commit T3 7630081)
 - [ ] T5 Copy, privacy notice and docs
 
 ## Acceptance criteria
