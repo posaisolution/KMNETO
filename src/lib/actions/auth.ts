@@ -30,8 +30,8 @@ function firstIssue(result: { error: { issues: { message: string }[] } }): strin
 }
 
 // Never trust the client: re-sanitize the hidden `next` field on the server.
-function nextFromForm(formData: FormData): string {
-  return safeNextPath(formData.get('next'));
+function nextFromForm(formData: FormData, fallback?: string): string {
+  return safeNextPath(formData.get('next'), fallback);
 }
 
 async function signInWithCredentials(
@@ -79,7 +79,8 @@ export async function registerAction(
     },
   });
 
-  return signInWithCredentials(email, password, nextFromForm(formData));
+  // New accounts see the plan screen first, unless they came with a destination.
+  return signInWithCredentials(email, password, nextFromForm(formData, '/pro'));
 }
 
 export async function loginAction(

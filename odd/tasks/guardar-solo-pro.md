@@ -1,0 +1,34 @@
+# guardar-solo-pro
+
+## Objective
+Saving and editing periods becomes a Pro feature. Calculating stays free.
+
+## Problem
+Free accounts can save history (limited to 10 visible records); the approved plan removes free saving.
+
+## Scope (user approved, 2026-12-03)
+Registration lands on /pro, server-side Pro guard for create/edit, calculator and dashboard UI, copy and docs. Delete stays allowed. Login unchanged. Every query keeps filtering by userId.
+Constraints: es-MX strings in message files; do not touch `.env.example` or `public/excel/`; no push, PR or merge.
+
+## Execution
+- Route: delegated writer. Branch: feat/guardar-solo-pro (from main).
+- TDD: enabled, runner `npm test` (Vitest, uppercase drive path).
+- Delivery strategy: ask-on-risk. Forecast: about 350 authored changed lines.
+
+## Tasks
+- [x] T1 Registration lands on /pro (safe `next` respected); /pro shows "Seguir sin Pro" (RED 3 failing, GREEN)
+- [ ] T2 savePeriodoAction and updatePeriodoAction require Pro
+- [ ] T3 Calculator: "Activa Pro para guardar" without Pro
+- [ ] T4 Dashboard and edit page: no 10-record limit, read-only without Pro, Pro pitch when empty
+- [ ] T5 Copy, privacy notice and docs
+
+## Acceptance criteria
+- New account without `next` lands on /pro and can continue to /dashboard.
+- Non-Pro cannot create or edit through actions or URL; can delete and see up to 50 records.
+- No UI or doc text promises free history.
+
+## Checks
+`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+## Progress and evidence
+- Note: `docs/lanzamiento.md` exists only on docs/launch-checklist (commit d4bb672), not on main.

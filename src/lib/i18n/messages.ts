@@ -218,6 +218,7 @@ export const messages = {
       cta: 'Activar KmNeto Pro',
       ctaPending: 'Abriendo el pago…',
       haveAccount: 'Ya tengo cuenta',
+      continueFree: 'Seguir sin Pro',
       alreadyProTitle: 'Ya eres Pro',
       alreadyProBody: 'Tu plan Pro está activo.',
       manage: 'Ver mi cuenta',

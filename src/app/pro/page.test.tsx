@@ -71,6 +71,28 @@ describe('ProPage', () => {
     );
   });
 
+  it('logged in and not Pro: offers to continue without Pro', async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { id: 'u1' } } as never);
+    vi.mocked(getAccesoPro).mockResolvedValue(acceso(false));
+    render(await load());
+
+    expect(screen.getByRole('link', { name: /seguir sin pro/i })).toHaveAttribute(
+      'href',
+      '/dashboard',
+    );
+  });
+
+  it.each([null, { user: { id: 'u1' } }])(
+    'hides "Seguir sin Pro" for anonymous visitors and Pro users (%o)',
+    async (session) => {
+      vi.mocked(auth).mockResolvedValue(session as never);
+      vi.mocked(getAccesoPro).mockResolvedValue(acceso(true));
+      render(await load());
+
+      expect(screen.queryByRole('link', { name: /seguir sin pro/i })).toBeNull();
+    },
+  );
+
   it('already Pro: shows status and a link to the account, never the activation', async () => {
     vi.mocked(auth).mockResolvedValue({ user: { id: 'u1' } } as never);
     vi.mocked(getAccesoPro).mockResolvedValue(acceso(true));
