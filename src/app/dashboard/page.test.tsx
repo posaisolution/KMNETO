@@ -63,7 +63,7 @@ describe('DashboardPage history gating', () => {
     findMany.mockResolvedValueOnce([periodo] as never);
     render(await DashboardPage());
 
-    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 50 }));
+    expect(findMany.mock.calls[0]?.[0]).not.toHaveProperty('take');
     expect(screen.getByTestId('actions')).toHaveAttribute('data-can-edit', String(isPro));
     expect(screen.queryByText(/registros más con pro/i)).toBeNull();
     expect(screen.queryByRole('link', { name: /activar kmneto pro/i })).toBeNull();
