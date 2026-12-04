@@ -3,18 +3,29 @@
 import { revalidatePath } from 'next/cache';
 
 import { auth } from '@/lib/auth';
+import { requirePro, type RequireProResult } from '@/lib/billing/acceso-usuario';
 import { savePeriodoSchema, type SavePeriodoInput } from '@/lib/periodo-schema';
 import { prisma } from '@/lib/prisma';
 
 export type SavePeriodoResult =
   | { ok: true }
-  | { ok: false; reason: 'auth' | 'invalid' | 'notfound' | 'error' };
+  | { ok: false; reason: 'auth' | 'pro' | 'invalid' | 'notfound' | 'error' };
 
 export type DeletePeriodoResult =
   | { ok: true }
   | { ok: false; reason: 'auth' | 'notfound' | 'error' };
 
 const PERIODO_NOT_FOUND = 'PERIODO_NOT_FOUND';
+
+// Creating and editing periods is Pro only; the plan is read from the database.
+async function guardPro(): Promise<RequireProResult | { ok: false; reason: 'error' }> {
+  try {
+    return await requirePro();
+  } catch (error) {
+    console.error('requirePro failed:', error);
+    return { ok: false, reason: 'error' };
+  }
+}
 
 function toPeriodoData(data: SavePeriodoInput) {
   return {
@@ -51,13 +62,13 @@ function toImprevistos(data: SavePeriodoInput) {
 export async function savePeriodoAction(
   input: SavePeriodoInput,
 ): Promise<SavePeriodoResult> {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const guard = await guardPro();
 
-  if (!userId) {
-    return { ok: false, reason: 'auth' };
+  if (!guard.ok) {
+    return guard;
   }
 
+  const { userId } = guard;
   const parsed = savePeriodoSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, reason: 'invalid' };
@@ -85,13 +96,13 @@ export async function updatePeriodoAction(
   id: string,
   input: SavePeriodoInput,
 ): Promise<SavePeriodoResult> {
-  const session = await auth();
-  const userId = session?.user?.id;
+  const guard = await guardPro();
 
-  if (!userId) {
-    return { ok: false, reason: 'auth' };
+  if (!guard.ok) {
+    return guard;
   }
 
+  const { userId } = guard;
   const parsed = savePeriodoSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, reason: 'invalid' };
