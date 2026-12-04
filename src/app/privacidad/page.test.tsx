@@ -10,4 +10,10 @@ describe('PrivacidadPage', () => {
 
     expect(screen.getByText(/enviamos tu correo a Mercado Pago/)).toBeDefined();
   });
+
+  it('discloses that Resend receives the account email to deliver messages', () => {
+    render(<PrivacidadPage />);
+
+    expect(screen.getByText(/a través de Resend/)).toBeDefined();
+  });
 });
