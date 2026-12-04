@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { auth } from '@/lib/auth';
+import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { messages } from '@/lib/i18n/messages';
 
 import CalculadoraClient from './calculadora-client';
@@ -13,12 +14,15 @@ export const metadata: Metadata = {
 
 export default async function CalculadoraPage() {
   const session = await auth();
-  const conSesion = Boolean(session?.user?.id);
+  const userId = session?.user?.id;
+  const conSesion = Boolean(userId);
+  const canSave = userId ? (await getAccesoPro(userId)).isPro : false;
 
   return (
     <CalculadoraClient
       backHref={conSesion ? '/dashboard' : '/'}
       showHistoryLink={conSesion}
+      canSave={canSave}
     />
   );
 }

@@ -47,6 +47,7 @@ export default async function EditarPeriodoPage({
       initialFechaInicio={periodo.fechaInicio.toISOString()}
       backHref="/dashboard"
       showHistoryLink
+      canSave
     />
   );
 }
