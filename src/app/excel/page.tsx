@@ -50,9 +50,17 @@ function ListIcon({ tone }: { tone: Tone }) {
   );
 }
 
-function IconList({ items, tone = 'yes' }: { items: readonly string[]; tone?: Tone }) {
+function IconList({
+  items,
+  tone = 'yes',
+  label,
+}: {
+  items: readonly string[];
+  tone?: Tone;
+  label?: string;
+}) {
   return (
-    <ul className="space-y-4">
+    <ul aria-label={label} className="space-y-4">
       {items.map((item) => (
         <li key={item} className="flex gap-3 text-lg leading-snug">
           <ListIcon tone={tone} />
@@ -279,6 +287,9 @@ export default function ExcelPage() {
             </div>
             <div className="mt-8 flex justify-center">
               <BuyButton>{t.cta}</BuyButton>
+            </div>
+            <div className="mt-6">
+              <IconList items={price.facts} label={price.factsLabel} />
             </div>
             <div className="mt-8 rounded-2xl bg-[#F8FAFC] p-5">
               <h3 className="font-bold">{price.guaranteeTitle}</h3>

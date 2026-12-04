@@ -332,6 +332,30 @@ export default function Home() {
           </div>
         </section>
 
+        <section aria-labelledby="confianza-titulo" className="px-5 pb-12">
+          <div className="reveal mx-auto max-w-xl rounded-3xl border border-line bg-surface p-6 shadow-sm">
+            <h2 id="confianza-titulo" className="text-lg font-bold text-fg">
+              {landing.trust.title}
+            </h2>
+            <ul className="mt-4 space-y-3">
+              {landing.trust.items.map((item) => (
+                <li key={item} className="flex gap-3 text-base leading-snug text-fg">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-5 w-5 shrink-0 text-gain">
+                    <path d="M4 12.5l5 5L20 6.5" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/privacidad"
+              className="mt-3 inline-block py-2 text-sm font-semibold text-fg underline underline-offset-4"
+            >
+              {messages.privacidad.title}
+            </Link>
+          </div>
+        </section>
+
         <section className="px-5 pb-20">
           <div className="mx-auto max-w-5xl">
             <div className="reveal relative overflow-hidden rounded-[2rem] bg-fg px-6 py-16 text-center md:px-16">

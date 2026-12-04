@@ -103,6 +103,12 @@ export const excelMessages = {
       'Guía PDF "Tu Ganancia Real" (9 páginas)',
       'Bono: Checklist de mantenimiento preventivo (PDF)',
     ],
+    factsLabel: 'Datos de tu compra',
+    facts: [
+      'El pago se hace en Hotmart.',
+      'Es un pago único, sin suscripción.',
+      'Tienes 7 días de garantía.',
+    ],
     guaranteeTitle: 'Garantía de 7 días',
     guarantee:
       'Prueba la calculadora 7 días. Si en ese tiempo no descubres algo de tu ganancia que no sabías, pide tu reembolso desde Hotmart y te devolvemos el 100%.',

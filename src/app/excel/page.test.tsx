@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 
 import { CHECKOUT_URL } from '@/lib/excel/checkout';
 
@@ -49,6 +49,18 @@ describe('/excel landing', () => {
     expect(container.querySelectorAll('details > summary')).toHaveLength(8);
     expect(screen.getAllByRole('img')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'Volver a KmNeto' })).toHaveAttribute('href', '/');
+  });
+
+  it('states the verified purchase facts next to the price', () => {
+    render(<ExcelPage />);
+
+    const list = screen.getByRole('list', { name: 'Datos de tu compra' });
+
+    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'El pago se hace en Hotmart.',
+      'Es un pago único, sin suscripción.',
+      'Tienes 7 días de garantía.',
+    ]);
   });
 
   it('exposes SEO and social metadata', () => {
