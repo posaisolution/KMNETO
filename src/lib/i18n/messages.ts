@@ -493,6 +493,10 @@ export const messages = {
         body: 'Para mostrarte tu historial y tus promedios, y para que puedas recuperar tu contraseña. No vendemos tus datos, no los compartimos con las plataformas de transporte y no los usamos para publicidad.',
       },
       {
+        title: 'Pagos de KmNeto Pro',
+        body: 'Si contratas KmNeto Pro, enviamos tu correo a Mercado Pago, junto con un identificador interno de tu cuenta, para crear y cobrar la suscripción. El pago se hace en la página de Mercado Pago: KmNeto no recibe ni guarda los datos de tu tarjeta. Sí guardamos el estado de tu suscripción, para saber hasta cuándo tienes Pro. Mercado Pago trata tus datos conforme a su propio aviso de privacidad.',
+      },
+      {
         title: 'Dónde se almacenan',
         body: 'En una base de datos PostgreSQL alojada en Neon y la aplicación corre en Vercel. El acceso está restringido: cada cuenta solo puede consultar sus propios cálculos.',
       },
