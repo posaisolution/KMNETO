@@ -95,6 +95,15 @@ export const messages = {
         },
       ],
     },
+    trust: {
+      title: 'Lo que puedes dar por hecho',
+      items: [
+        'Calcular es gratis y sin registro.',
+        'No te pedimos la contraseña de tus plataformas ni nos conectamos con ellas.',
+        'El pago de KmNeto Pro lo procesa Mercado Pago.',
+        'Cancelas Pro desde “Mi cuenta” y conservas el acceso hasta la fecha que ya pagaste.',
+      ],
+    },
     finalCta: {
       title: 'Deja de adivinar cuánto ganas',
       description: 'En menos de un minuto sabrás si tu jornada realmente rindió.',
