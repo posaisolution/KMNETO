@@ -28,6 +28,14 @@ npm run dev
 
 Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
+## Medición de la página `/excel`
+
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `NEXT_PUBLIC_META_PIXEL_ID` | No | ID numérico del píxel de Meta. Sin ella (o si no son solo dígitos) no se carga nada ni aparece el aviso de cookies. Es **pública** (se incrusta en el build): cambiarla requiere **Redeploy**. |
+
+El píxel solo se usa en `/excel` y solo si el visitante acepta. Eventos: `PageView` e `InitiateCheckout` (botón de compra).
+
 ## Pruebas y calidad
 
 ```bash

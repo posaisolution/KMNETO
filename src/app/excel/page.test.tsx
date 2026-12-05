@@ -63,6 +63,40 @@ describe('/excel landing', () => {
     ]);
   });
 
+  it('links the privacy notice from the footer', () => {
+    render(<ExcelPage />);
+
+    expect(
+      within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Aviso de privacidad' }),
+    ).toHaveAttribute('href', '/privacidad');
+  });
+
+  it('labels the hero figures as an example right next to them', () => {
+    render(<ExcelPage />);
+
+    const figures = screen.getByRole('group', { name: 'Ejemplo, no son tus cifras' });
+    expect(figures).toHaveTextContent('$152/h');
+    expect(figures).toHaveTextContent('$58/h');
+  });
+
+  it('separates what is seen in 15 minutes from what needs two weeks', () => {
+    render(<ExcelPage />);
+
+    expect(screen.getByText(/En 15 minutos ves/)).toHaveTextContent(
+      'Para saber qué app y qué días te dejan más dinero, anota tu día (30 segundos) durante al menos dos semanas.',
+    );
+    expect(metadata.description).toMatch(/al menos dos semanas/);
+  });
+
+  it('offers the contact email after the FAQ and in the footer', () => {
+    render(<ExcelPage />);
+
+    const links = screen.getAllByRole('link', { name: 'acadevly@gmail.com' });
+    expect(links).toHaveLength(2);
+    links.forEach((link) => expect(link).toHaveAttribute('href', 'mailto:acadevly@gmail.com'));
+    expect(screen.getByRole('contentinfo')).toContainElement(links[1]);
+  });
+
   it('exposes SEO and social metadata', () => {
     expect(metadata.title).toBe('Calculadora de Ganancia Real para Choferes · KmNeto');
     expect(metadata.description).toMatch(/cuánto te queda DE VERDAD/);

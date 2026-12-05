@@ -482,7 +482,7 @@ export const messages = {
     sections: [
       {
         title: 'Quién es el responsable',
-        body: 'KmNeto es una aplicación para calcular la ganancia real de choferes de plataformas de transporte en México. El responsable del tratamiento de tus datos es el titular del proyecto. Para cualquier asunto relacionado con tus datos, escribe a privacidad@kmneto.app.',
+        body: 'KmNeto es una aplicación para calcular la ganancia real de choferes de plataformas de transporte en México. El responsable del tratamiento de tus datos es el titular del proyecto. Para cualquier asunto relacionado con tus datos, escribe a acadevly@gmail.com.',
       },
       {
         title: 'Qué datos guardamos',
@@ -490,7 +490,7 @@ export const messages = {
       },
       {
         title: 'Para qué los usamos',
-        body: 'Para mostrarte tu historial y tus promedios, y para que puedas recuperar tu contraseña. No vendemos tus datos, no los compartimos con las plataformas de transporte y no los usamos para publicidad.',
+        body: 'Para mostrarte tu historial y tus promedios, y para que puedas recuperar tu contraseña. No vendemos tus datos ni los compartimos con las plataformas de transporte. Los datos de tu cuenta y tus cálculos no se usan para publicidad. La medición de anuncios en la página de venta del Excel se explica más abajo.',
       },
       {
         title: 'Pagos de KmNeto Pro',
@@ -499,6 +499,14 @@ export const messages = {
       {
         title: 'Correos que te enviamos',
         body: 'Los correos de la aplicación, como la recuperación de contraseña y los avisos sobre tu suscripción, se envían a través de Resend. Para entregarlos, Resend recibe tu dirección de correo y el contenido del mensaje.',
+      },
+      {
+        title: 'Píxel de Meta y cookies en la página del Excel',
+        body: 'La página de venta de la calculadora en Excel (/excel) usa el píxel de Meta, solo si lo aceptas, para medir y mejorar nuestros anuncios en Facebook e Instagram. Si aceptas, tu navegador carga un programa de Meta que usa cookies (como _fbp y, si llegas desde un anuncio, _fbc) y le avisa a Meta que visitaste esa página y que tocaste el botón de compra. Con ello Meta recibe datos técnicos como tu dirección IP, tu navegador y la dirección de la página, incluidos los parámetros del anuncio. Nosotros no le enviamos tu nombre, correo ni teléfono. Meta puede relacionar esta información con tu cuenta y la trata conforme a su propia política de privacidad. El botón de compra te lleva a Hotmart y conserva los parámetros del enlace con el que llegaste.',
+      },
+      {
+        title: 'Cómo dar o retirar tu consentimiento',
+        body: 'En la página /excel puedes elegir «Aceptar» o «Rechazar»; si rechazas o no eliges, el píxel no se carga. Tu elección se guarda en tu navegador. Puedes cambiarla cuando quieras con «Cambiar preferencias de cookies», al final de esa página: al rechazar dejamos de enviar datos y borramos las cookies _fbp y _fbc. Esto no borra lo que Meta ya haya recibido. También puedes borrar las cookies desde tu navegador.',
       },
       {
         title: 'Dónde se almacenan',
@@ -510,7 +518,7 @@ export const messages = {
       },
       {
         title: 'Tus derechos',
-        body: 'Puedes solicitar acceso, corrección, eliminación u oposición al tratamiento de tus datos escribiendo a privacidad@kmneto.app. También puedes eliminar cualquier jornada desde tu historial en la aplicación.',
+        body: 'Puedes solicitar acceso, corrección, eliminación u oposición al tratamiento de tus datos escribiendo a acadevly@gmail.com. También puedes eliminar cualquier jornada desde tu historial en la aplicación.',
       },
       {
         title: 'Cambios a este aviso',

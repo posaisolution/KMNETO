@@ -16,4 +16,24 @@ describe('PrivacidadPage', () => {
 
     expect(screen.getByText(/a través de Resend/)).toBeDefined();
   });
+
+  it('discloses the Meta pixel on /excel, its consent and how to withdraw it', () => {
+    render(<PrivacidadPage />);
+
+    expect(screen.getByText(/píxel de Meta, solo si lo aceptas/)).toBeDefined();
+    expect(screen.getByText(/«Cambiar preferencias de cookies»/)).toBeDefined();
+  });
+
+  it('does not claim that nothing is used for advertising', () => {
+    render(<PrivacidadPage />);
+
+    expect(screen.queryByText(/no los usamos para publicidad/)).toBeNull();
+  });
+
+  it('gives the working contact address and not the retired one', () => {
+    const { container } = render(<PrivacidadPage />);
+
+    expect(screen.getAllByText(/acadevly@gmail\.com/)).toHaveLength(2);
+    expect(container.textContent).not.toContain('privacidad@kmneto.app');
+  });
 });

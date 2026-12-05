@@ -3,6 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 
 import { buildCheckoutUrl, CHECKOUT_URL } from '@/lib/excel/checkout';
+import { trackCheckout } from '@/lib/excel/pixel';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('popstate', onChange);
@@ -18,6 +19,7 @@ export function BuyButton({ children }: { children: ReactNode }) {
   return (
     <a
       href={buildCheckoutUrl(CHECKOUT_URL, search)}
+      onClick={trackCheckout}
       className="flex min-h-14 w-full items-center justify-center rounded-xl bg-[#0EA5A4] px-6 py-4 text-center text-lg font-bold leading-snug text-white shadow-lg transition hover:bg-[#0C9190] focus-visible:outline-3! focus-visible:outline-[#5EEAD4]! sm:w-auto sm:min-w-80"
     >
       {children}
