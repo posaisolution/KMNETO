@@ -13,7 +13,8 @@ export const excelMessages = {
     label: 'PARA CHOFERES DE UBER · DiDi · inDrive',
     title: 'La app te dice que ganas $152 por hora. En realidad ganas $58.',
     note: 'Cifras de un chofer de ejemplo con auto rentado. Tus números dependen de tu ciudad, tu auto y tus horarios.',
-    subtitle: PROMISE,
+    subtitle:
+      'En 15 minutos ves cuánto te queda DE VERDAD. Para saber qué app y qué días te dejan más dinero, anota tu día al menos dos semanas.',
     example: { label: 'Ejemplo, no son tus cifras', badge: 'EJEMPLO · NO SON TUS CIFRAS' },
     appPays: { label: 'LA APP TE PAGA', value: '$152/h' },
     realEarnings: { label: 'REALMENTE GANAS', value: '$58/h' },

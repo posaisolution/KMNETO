@@ -79,11 +79,28 @@ describe('/excel landing', () => {
     expect(figures).toHaveTextContent('$58/h');
   });
 
+  it('puts the hero buy button right under the headline and its disclaimer', () => {
+    render(<ExcelPage />);
+
+    const headline = screen.getByRole('heading', { level: 1 });
+    const note = headline.nextElementSibling!;
+    expect(note).toHaveTextContent('Cifras de un chofer de ejemplo');
+
+    const [button] = screen.getAllByRole('link', { name: /quiero saber mi ganancia real/i });
+    expect(note.nextElementSibling).toContainElement(button);
+    for (const later of [
+      screen.getByText(/En 15 minutos ves/),
+      screen.getByRole('group', { name: 'Ejemplo, no son tus cifras' }),
+    ]) {
+      expect(button.compareDocumentPosition(later)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  });
+
   it('separates what is seen in 15 minutes from what needs two weeks', () => {
     render(<ExcelPage />);
 
     expect(screen.getByText(/En 15 minutos ves/)).toHaveTextContent(
-      'Para saber qué app y qué días te dejan más dinero, anota tu día (30 segundos) durante al menos dos semanas.',
+      'Para saber qué app y qué días te dejan más dinero, anota tu día al menos dos semanas.',
     );
     expect(metadata.description).toMatch(/al menos dos semanas/);
   });

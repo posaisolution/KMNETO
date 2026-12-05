@@ -104,17 +104,21 @@ export default function ExcelPage() {
       <main>
         <section
           id={HERO_ID}
-          className="bg-[#0F1E36] px-5 pt-8 pb-12 text-center text-white md:py-20"
+          className="bg-[#0F1E36] px-5 pt-5 pb-12 text-center text-white md:py-20"
         >
           <div className="mx-auto flex max-w-3xl flex-col items-center">
             <p className="rounded-md bg-[#0EA5A4]/15 px-3 py-1.5 text-xs font-bold tracking-wide text-[#5EEAD4] md:text-sm">
               {hero.label}
             </p>
-            <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight text-balance md:text-5xl">
+            <h1 className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-balance md:text-5xl">
               {hero.title}
             </h1>
-            <p className="mt-3 max-w-xl text-xs text-slate-400">{hero.note}</p>
-            <p className="mt-4 max-w-2xl text-lg leading-snug text-slate-200">{hero.subtitle}</p>
+            <p className="mt-2 max-w-xl text-xs text-slate-400">{hero.note}</p>
+            <div className="mt-4 flex w-full flex-col items-center">
+              <BuyButton>{t.cta}</BuyButton>
+              <p className="mt-2 text-sm text-slate-300">{hero.terms}</p>
+            </div>
+            <p className="mt-6 max-w-2xl text-lg leading-snug text-slate-200">{hero.subtitle}</p>
 
             <div
               role="group"
@@ -138,11 +142,6 @@ export default function ExcelPage() {
                   {hero.realEarnings.value}
                 </p>
               </div>
-            </div>
-
-            <div className="mt-6 flex w-full flex-col items-center">
-              <BuyButton>{t.cta}</BuyButton>
-              <p className="mt-3 text-sm text-slate-300">{hero.terms}</p>
             </div>
           </div>
         </section>
