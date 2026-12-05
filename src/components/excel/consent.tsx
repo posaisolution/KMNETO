@@ -12,7 +12,7 @@ const t = excelMessages.consent;
 
 // One style for both answers: rejecting must be as easy as accepting.
 const CHOICE_CLASS =
-  'min-h-12 flex-1 cursor-pointer rounded-xl border-2 border-[#0EA5A4] bg-white px-4 py-2 text-base font-bold text-[#0F1E36] hover:bg-slate-100';
+  'min-h-11 flex-1 cursor-pointer rounded-xl border-2 border-[#0EA5A4] bg-white px-4 py-2 text-base font-bold text-[#0F1E36] hover:bg-slate-100';
 
 function ConsentChoices({ onChoose }: { onChoose?: () => void }) {
   const choose = (value: Consent) => {
@@ -21,7 +21,7 @@ function ConsentChoices({ onChoose }: { onChoose?: () => void }) {
   };
 
   return (
-    <div className="mt-3 flex gap-3">
+    <div className="mt-2 flex gap-3">
       <button type="button" className={CHOICE_CLASS} onClick={() => choose('accepted')}>
         {t.accept}
       </button>
@@ -39,9 +39,9 @@ export function ConsentBanner() {
   if (!pixelId() || consent !== null) return null;
 
   return (
-    <section aria-label={t.title} className="border-b border-slate-200 bg-white px-5 py-4">
+    <section aria-label={t.title} className="border-b border-slate-200 bg-white px-4 py-2">
       <div className="mx-auto max-w-xl text-center">
-        <p className="text-sm leading-snug">
+        <p className="text-xs leading-snug">
           {t.body}{' '}
           {/* Plain link: a full page load leaves the pixel behind. */}
           <a href="/privacidad" className="font-semibold underline underline-offset-4">
