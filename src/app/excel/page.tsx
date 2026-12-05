@@ -72,6 +72,20 @@ function IconList({
   );
 }
 
+function Contact({ className }: { className: string }) {
+  return (
+    <p className={className}>
+      {t.contact.lead}{' '}
+      <a
+        href={`mailto:${t.contact.email}`}
+        className="inline-block py-1 font-semibold break-all underline underline-offset-4"
+      >
+        {t.contact.email}
+      </a>
+    </p>
+  );
+}
+
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
     <h2 className="text-center text-3xl font-extrabold tracking-tight text-balance md:text-4xl">
@@ -102,7 +116,14 @@ export default function ExcelPage() {
             <p className="mt-3 max-w-xl text-xs text-slate-400">{hero.note}</p>
             <p className="mt-4 max-w-2xl text-lg leading-snug text-slate-200">{hero.subtitle}</p>
 
-            <div className="mt-6 grid w-full max-w-xl grid-cols-2 gap-3">
+            <div
+              role="group"
+              aria-label={hero.example.label}
+              className="mt-6 grid w-full max-w-xl grid-cols-2 gap-3"
+            >
+              <p className="col-span-2 justify-self-center rounded-full border-2 border-[#FBBF24] px-4 py-1 text-sm font-extrabold tracking-wide text-[#FBBF24]">
+                {hero.example.badge}
+              </p>
               <div className="rounded-2xl border border-white/10 bg-[#1B2E4F] p-4">
                 <p className="text-xs font-bold tracking-wide text-slate-300">
                   {hero.appPays.label}
@@ -323,6 +344,7 @@ export default function ExcelPage() {
                 </details>
               ))}
             </div>
+            <Contact className="mt-8 text-center text-[#64748B]" />
           </div>
         </section>
 
@@ -356,6 +378,7 @@ export default function ExcelPage() {
             </a>
           </div>
           <ConsentSettings />
+          <Contact className="mt-3 text-sm" />
         </div>
       </footer>
 

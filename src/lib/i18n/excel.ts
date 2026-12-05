@@ -1,9 +1,11 @@
+const PROMISE =
+  'En 15 minutos ves cuánto te queda DE VERDAD después de gasolina, renta e imprevistos. Para saber qué app y qué días te dejan más dinero, anota tu día (30 segundos) durante al menos dos semanas.';
+
 /** Copy for the /excel sales landing page (es-MX). */
 export const excelMessages = {
   seo: {
     title: 'Calculadora de Ganancia Real para Choferes · KmNeto',
-    description:
-      'Descubre en 15 minutos cuánto te queda DE VERDAD después de gasolina, renta e imprevistos, y qué app y qué días te dejan más dinero.',
+    description: PROMISE,
     imageAlt: 'Calculadora de Ganancia Real de KmNeto',
   },
   cta: 'Quiero saber mi ganancia real · $149 MXN',
@@ -11,8 +13,8 @@ export const excelMessages = {
     label: 'PARA CHOFERES DE UBER · DiDi · inDrive',
     title: 'La app te dice que ganas $152 por hora. En realidad ganas $58.',
     note: 'Cifras de un chofer de ejemplo con auto rentado. Tus números dependen de tu ciudad, tu auto y tus horarios.',
-    subtitle:
-      'Descubre en 15 minutos cuánto te queda DE VERDAD después de gasolina, renta e imprevistos, y qué app y qué días te dejan más dinero.',
+    subtitle: PROMISE,
+    example: { label: 'Ejemplo, no son tus cifras', badge: 'EJEMPLO · NO SON TUS CIFRAS' },
     appPays: { label: 'LA APP TE PAGA', value: '$152/h' },
     realEarnings: { label: 'REALMENTE GANAS', value: '$58/h' },
     terms: 'Pago único · Sin suscripción · Garantía de 7 días',
@@ -156,6 +158,7 @@ export const excelMessages = {
       },
     ],
   },
+  contact: { lead: '¿Tienes dudas? Escríbenos a', email: 'acadevly@gmail.com' },
   closing: { title: 'Deja de manejar a ciegas.' },
   consent: {
     title: 'Aviso de cookies',
