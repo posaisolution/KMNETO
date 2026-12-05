@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { BuyButton } from '@/components/excel/buy-button';
+import { ConsentBanner, ConsentSettings } from '@/components/excel/consent';
+import { MetaPixel } from '@/components/excel/meta-pixel';
 import { StickyBuyBar } from '@/components/excel/sticky-buy-bar';
 import { excelMessages as t } from '@/lib/i18n/excel';
 
@@ -84,6 +85,8 @@ export default function ExcelPage() {
 
   return (
     <div lang="es-MX" className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F1E36]">
+      <MetaPixel />
+      <ConsentBanner />
       <main>
         <section
           id={HERO_ID}
@@ -336,12 +339,23 @@ export default function ExcelPage() {
         <div className="mx-auto max-w-2xl">
           <p className="text-sm font-semibold">{footer.copyright}</p>
           <p className="mt-4 text-xs leading-relaxed text-slate-400">{footer.legal}</p>
-          <Link
-            href="/"
-            className="mt-4 inline-block py-2 text-sm font-semibold text-[#5EEAD4] underline underline-offset-4"
-          >
-            {footer.back}
-          </Link>
+          {/* Plain links: a full page load leaves the Meta pixel behind. */}
+          <div className="mt-4 flex flex-wrap justify-center gap-x-6">
+            <a
+              href="/privacidad"
+              className="inline-block py-2 text-sm font-semibold text-[#5EEAD4] underline underline-offset-4"
+            >
+              {footer.privacy}
+            </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- must be a full load */}
+            <a
+              href="/"
+              className="inline-block py-2 text-sm font-semibold text-[#5EEAD4] underline underline-offset-4"
+            >
+              {footer.back}
+            </a>
+          </div>
+          <ConsentSettings />
         </div>
       </footer>
 

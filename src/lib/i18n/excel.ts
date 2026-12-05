@@ -157,10 +157,23 @@ export const excelMessages = {
     ],
   },
   closing: { title: 'Deja de manejar a ciegas.' },
+  consent: {
+    title: 'Aviso de cookies',
+    body: '¿Aceptas que usemos el píxel de Meta (cookies) para medir los resultados de nuestros anuncios? Si rechazas, la página funciona igual.',
+    accept: 'Aceptar',
+    reject: 'Rechazar',
+    privacy: 'Aviso de privacidad',
+    change: 'Cambiar preferencias de cookies',
+    status: {
+      accepted: 'Ahora: aceptaste el píxel de Meta.',
+      rejected: 'Ahora: rechazaste el píxel de Meta.',
+    },
+  },
   footer: {
     copyright: '© 2026 KmNeto',
     legal:
       'Uber, DiDi e inDrive son marcas de sus respectivos dueños. Este producto no está afiliado ni respaldado por ellas. Este sitio no forma parte de Facebook ni de Meta Platforms, Inc. Los resultados dependen de cada persona; las cifras mostradas son de un ejemplo.',
+    privacy: 'Aviso de privacidad',
     back: 'Volver a KmNeto',
   },
 } as const;

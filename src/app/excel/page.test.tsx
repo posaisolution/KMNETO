@@ -63,6 +63,14 @@ describe('/excel landing', () => {
     ]);
   });
 
+  it('links the privacy notice from the footer', () => {
+    render(<ExcelPage />);
+
+    expect(
+      within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Aviso de privacidad' }),
+    ).toHaveAttribute('href', '/privacidad');
+  });
+
   it('exposes SEO and social metadata', () => {
     expect(metadata.title).toBe('Calculadora de Ganancia Real para Choferes · KmNeto');
     expect(metadata.description).toMatch(/cuánto te queda DE VERDAD/);
