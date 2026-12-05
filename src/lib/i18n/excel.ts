@@ -158,7 +158,7 @@ export const excelMessages = {
   },
   closing: { title: 'Deja de manejar a ciegas.' },
   footer: {
-    copyright: '© 2026 Rigoberto Robledo Vazquez · KmNeto',
+    copyright: '© 2026 KmNeto',
     legal:
       'Uber, DiDi e inDrive son marcas de sus respectivos dueños. Este producto no está afiliado ni respaldado por ellas. Este sitio no forma parte de Facebook ni de Meta Platforms, Inc. Los resultados dependen de cada persona; las cifras mostradas son de un ejemplo.',
     back: 'Volver a KmNeto',
