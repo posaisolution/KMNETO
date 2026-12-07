@@ -3,13 +3,23 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import { BuyButton } from '@/components/excel/buy-button';
+import { ContactLink } from '@/components/excel/contact-link';
 import { ConsentBanner, ConsentSettings } from '@/components/excel/consent';
 import { MetaPixel } from '@/components/excel/meta-pixel';
+import { SectionViews } from '@/components/excel/section-views';
 import { StickyBuyBar } from '@/components/excel/sticky-buy-bar';
 import { excelMessages as t } from '@/lib/i18n/excel';
 
 const HERO_ID = 'excel-hero';
 const COVER = '/excel/portada.png';
+
+/** Element id -> section name sent to the pixel when it first comes on screen. */
+const MEASURED_SECTIONS = {
+  'precio-arriba': 'price-top',
+  'quien-hizo': 'about',
+  faq: 'faq',
+  cierre: 'bottom',
+} as const;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
@@ -72,16 +82,14 @@ function IconList({
   );
 }
 
-function Contact({ className }: { className: string }) {
+function Contact({ className, lead = t.contact.lead }: { className: string; lead?: string }) {
   return (
     <p className={className}>
-      {t.contact.lead}{' '}
-      <a
-        href={`mailto:${t.contact.email}`}
+      {lead}{' '}
+      <ContactLink
+        email={t.contact.email}
         className="inline-block py-1 font-semibold break-all underline underline-offset-4"
-      >
-        {t.contact.email}
-      </a>
+      />
     </p>
   );
 }
@@ -95,11 +103,12 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 export default function ExcelPage() {
-  const { hero, problem, learn, included, mobile, steps, audience, price, faq, closing, footer } = t;
+  const { hero, priceTop, about, problem, learn, included, mobile, steps, audience, price, faq, closing, footer } = t;
 
   return (
     <div lang="es-MX" className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F1E36]">
       <MetaPixel />
+      <SectionViews sections={MEASURED_SECTIONS} />
       <ConsentBanner />
       <main>
         <section
@@ -115,7 +124,7 @@ export default function ExcelPage() {
             </h1>
             <p className="mt-2 max-w-xl text-xs text-slate-400">{hero.note}</p>
             <div className="mt-4 flex w-full flex-col items-center">
-              <BuyButton>{t.cta}</BuyButton>
+              <BuyButton placement="hero">{t.cta}</BuyButton>
               <p className="mt-2 text-sm text-slate-300">{hero.terms}</p>
             </div>
             <p className="mt-6 max-w-2xl text-lg leading-snug text-slate-200">{hero.subtitle}</p>
@@ -141,6 +150,19 @@ export default function ExcelPage() {
                 <p className="mt-2 text-3xl font-extrabold tabular-nums md:text-5xl">
                   {hero.realEarnings.value}
                 </p>
+              </div>
+            </div>
+
+            <div
+              id="precio-arriba"
+              role="group"
+              aria-label={priceTop.label}
+              className="mt-6 flex w-full max-w-xl flex-col items-center rounded-2xl bg-white p-4 text-[#0F1E36]"
+            >
+              <p className="text-lg font-extrabold text-balance md:text-xl">{priceTop.headline}</p>
+              <p className="mt-1 text-sm leading-snug text-[#64748B]">{priceTop.detail}</p>
+              <div className="mt-3 flex w-full justify-center">
+                <BuyButton placement="price-top">{priceTop.cta}</BuyButton>
               </div>
             </div>
           </div>
@@ -309,7 +331,7 @@ export default function ExcelPage() {
               <IconList items={price.includes} />
             </div>
             <div className="mt-8 flex justify-center">
-              <BuyButton>{t.cta}</BuyButton>
+              <BuyButton placement="price-bottom">{t.cta}</BuyButton>
             </div>
             <div className="mt-6">
               <IconList items={price.facts} label={price.factsLabel} />
@@ -321,7 +343,24 @@ export default function ExcelPage() {
           </div>
         </section>
 
-        <section className="bg-white px-5 py-14 md:py-20">
+        <section id="quien-hizo" className="px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            {/* Decorative initial, not a photo. Swap for an <Image> of the maker when one exists. */}
+            <div
+              aria-hidden="true"
+              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1B2E4F] text-3xl font-extrabold text-white"
+            >
+              {about.initial}
+            </div>
+            <div className="mt-4">
+              <SectionTitle>{about.title}</SectionTitle>
+            </div>
+            <p className="mt-5 text-lg leading-relaxed text-[#64748B]">{about.body}</p>
+            <Contact className="mt-6 text-[#64748B]" lead={about.contactLead} />
+          </div>
+        </section>
+
+        <section id="faq" className="bg-white px-5 py-14 md:py-20">
           <div className="mx-auto max-w-2xl">
             <SectionTitle>{faq.title}</SectionTitle>
             <div className="mt-10 space-y-3">
@@ -347,10 +386,10 @@ export default function ExcelPage() {
           </div>
         </section>
 
-        <section className="bg-[#0F1E36] px-5 py-16 text-white md:py-24">
+        <section id="cierre" className="bg-[#0F1E36] px-5 py-16 text-white md:py-24">
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-8">
             <SectionTitle>{closing.title}</SectionTitle>
-            <BuyButton>{t.cta}</BuyButton>
+            <BuyButton placement="bottom">{t.cta}</BuyButton>
           </div>
         </section>
       </main>
