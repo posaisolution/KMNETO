@@ -1,3 +1,4 @@
+import { EXCEL_PRICE } from '@/lib/i18n/excel';
 import { formatPrecioPro, PRECIO_PRO_MXN } from '@/lib/billing/precio-pro';
 
 const PRECIO_PRO_TXT = formatPrecioPro(PRECIO_PRO_MXN);
@@ -162,9 +163,8 @@ export const messages = {
     limpiar: 'Limpiar',
   },
   excelCta: {
-    title: 'Llévate esta calculadora en Excel',
-    description:
-      'Registra cada día, compara tus plataformas y mide tus metas de ganancia real. Funciona en tu celular y en tu computadora.',
+    title: '¿Quieres guardar este cálculo por día y por app, y ver qué días te dejan más?',
+    description: `Llévate el Excel completo por ${EXCEL_PRICE} pago único →`,
     note: 'Pago único, sin suscripción.',
     button: 'Ver el Excel',
   },

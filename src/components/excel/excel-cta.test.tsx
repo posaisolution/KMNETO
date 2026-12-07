@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
+import { EXCEL_PRICE } from '@/lib/i18n/excel';
 import { messages } from '@/lib/i18n/messages';
 
 import { ExcelCta } from './excel-cta';
@@ -35,5 +36,19 @@ describe('ExcelCta', () => {
     render(<ExcelCta />);
 
     expect(screen.getByText(messages.excelCta.note)).toBeInTheDocument();
+  });
+
+  it('offers the full Excel with the price taken from the /excel constant', () => {
+    render(<ExcelCta />);
+
+    expect(
+      screen.getByText(
+        '¿Quieres guardar este cálculo por día y por app, y ver qué días te dejan más?',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`Llévate el Excel completo por ${EXCEL_PRICE} pago único →`),
+    ).toBeInTheDocument();
+    expect(EXCEL_PRICE).toBe('$149');
   });
 });
