@@ -22,4 +22,13 @@ describe('buildCheckoutUrl', () => {
       `${CHECKOUT_URL}?off=1&utm_source=ig`,
     );
   });
+
+  it.each(['uber-vs-didi', 'imagen', 'contraste', 'renta', '10-12-horas'])(
+    'forwards utm_content=%s and fbclid with the ad parameters, unchanged',
+    (content) => {
+      const search = `?utm_source=facebook&utm_campaign=lanzamiento&utm_content=${content}&fbclid=IwAR0_x-9`;
+
+      expect(buildCheckoutUrl(CHECKOUT_URL, search)).toBe(`${CHECKOUT_URL}${search}`);
+    },
+  );
 });

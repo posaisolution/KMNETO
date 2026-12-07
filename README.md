@@ -34,7 +34,28 @@ Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 |---|---|---|
 | `NEXT_PUBLIC_META_PIXEL_ID` | No | ID numérico del píxel de Meta. Sin ella (o si no son solo dígitos) no se carga nada ni aparece el aviso de cookies. Es **pública** (se incrusta en el build): cambiarla requiere **Redeploy**. |
 
-El píxel solo se usa en `/excel` y solo si el visitante acepta. Eventos: `PageView` e `InitiateCheckout` (botón de compra).
+El píxel solo se usa en `/excel` y solo si el visitante acepta. Eventos:
+
+- `PageView`.
+- `InitiateCheckout` con el parámetro `button`: `hero`, `price-top`, `sticky`, `price-bottom` o `bottom`.
+- `SectionView` (personalizado, una vez por sección) con el parámetro `section`: `price-top`, `about`, `faq` o `bottom`.
+- `ContactClick` (personalizado): clic en el correo de contacto.
+
+No se envían datos personales.
+
+### URLs para los anuncios
+
+Toda la cadena de consulta (`utm_*`, `fbclid`, ...) se reenvía tal cual al enlace de pago de Hotmart. Cambia solo `utm_content` por anuncio (`<tu-dominio>` es el dominio de producción):
+
+```
+https://<tu-dominio>/excel?utm_source=facebook&utm_campaign=lanzamiento&utm_content=uber-vs-didi
+https://<tu-dominio>/excel?utm_source=facebook&utm_campaign=lanzamiento&utm_content=imagen
+https://<tu-dominio>/excel?utm_source=facebook&utm_campaign=lanzamiento&utm_content=contraste
+https://<tu-dominio>/excel?utm_source=facebook&utm_campaign=lanzamiento&utm_content=renta
+https://<tu-dominio>/excel?utm_source=facebook&utm_campaign=lanzamiento&utm_content=10-12-horas
+```
+
+Meta agrega `fbclid` por su cuenta al hacer clic. Los nombres de parámetros que Hotmart acepta para atribución no están verificados aquí: solo se garantiza que la cadena llega completa.
 
 ## Pruebas y calidad
 
