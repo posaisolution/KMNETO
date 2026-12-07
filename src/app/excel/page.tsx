@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import { BuyButton } from '@/components/excel/buy-button';
+import { DemoVideo } from '@/components/excel/demo-video';
 import { ContactLink } from '@/components/excel/contact-link';
 import { ConsentBanner, ConsentSettings } from '@/components/excel/consent';
 import { MetaPixel } from '@/components/excel/meta-pixel';
@@ -16,6 +17,7 @@ const COVER = '/excel/portada.png';
 /** Element id -> section name sent to the pixel when it first comes on screen. */
 const MEASURED_SECTIONS = {
   'precio-arriba': 'price-top',
+  video: 'video',
   'quien-hizo': 'about',
   faq: 'faq',
   cierre: 'bottom',
@@ -103,7 +105,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 export default function ExcelPage() {
-  const { hero, priceTop, about, problem, learn, included, mobile, steps, audience, price, faq, closing, footer } = t;
+  const { hero, priceTop, about, video, problem, learn, included, mobile, steps, audience, price, faq, closing, footer } = t;
 
   return (
     <div lang="es-MX" className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F1E36]">
@@ -165,6 +167,13 @@ export default function ExcelPage() {
                 <BuyButton placement="price-top">{priceTop.cta}</BuyButton>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section id="video" className="px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-3xl">
+            <SectionTitle>{video.title}</SectionTitle>
+            <DemoVideo />
           </div>
         </section>
 

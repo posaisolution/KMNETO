@@ -29,10 +29,11 @@ let initialized: Fbq | undefined;
 // Section views seen while the script was still loading; sent after PageView.
 let pending: Array<() => void> = [];
 const seenSections = new Set<string>();
+let videoReported = false;
 
 /** Which buy button was clicked. Only this label is sent, never visitor data. */
 export type BuyPlacement = 'hero' | 'price-top' | 'sticky' | 'price-bottom' | 'bottom';
-export type SectionName = 'price-top' | 'about' | 'faq' | 'bottom';
+export type SectionName = 'price-top' | 'video' | 'about' | 'faq' | 'bottom';
 
 export function pixelId(): string | null {
   // Referenced literally so Next.js can inline it at build time.
@@ -123,6 +124,15 @@ export function trackSection(section: SectionName): void {
 
   const send = () =>
     sendNow((fbq, id) => fbq('trackSingleCustom', id, 'SectionView', { section }));
+  if (!send()) pending.push(send);
+}
+
+/** Once per page load, when the demo video starts playing. Sends no data about the visitor. */
+export function trackVideo(): void {
+  if (!active || !pixelId() || !canSend() || videoReported) return;
+  videoReported = true;
+
+  const send = () => sendNow((fbq, id) => fbq('trackSingleCustom', id, 'VideoPlay'));
   if (!send()) pending.push(send);
 }
 

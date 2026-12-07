@@ -44,6 +44,12 @@ export const excelMessages = {
     ],
     profit: { concept: 'GANANCIA REAL', amount: '$14,894', share: '38%' },
   },
+  video: {
+    title: 'Míralo funcionando en 1 minuto',
+    ariaLabel: 'Video de la calculadora en Excel funcionando, de unos 50 segundos',
+    caption: 'Datos de ejemplo. Así se ve el Excel con un mes de registros.',
+    fallback: 'Tu navegador no puede reproducir este video.',
+  },
   learn: {
     title: 'Lo que vas a saber',
     items: [

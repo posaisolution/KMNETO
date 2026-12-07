@@ -105,6 +105,36 @@ describe('Meta pixel', () => {
     expect(calls().at(-1)).toEqual(['trackSingleCustom', ID, 'ContactClick']);
   });
 
+  it('sends the video play once per page load, as a custom event with no data', async () => {
+    const pixel = await load();
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+    pixel.trackVideo();
+    pixel.trackVideo();
+
+    expect(calls().filter((c) => c[2] === 'VideoPlay')).toEqual([
+      ['trackSingleCustom', ID, 'VideoPlay'],
+    ]);
+  });
+
+  it('sends no video play without consent, after stopping, or outside /excel', async () => {
+    const pixel = await load();
+    pixel.trackVideo();
+    expect(window.fbq).toBeUndefined();
+
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+    pixel.stopPixel();
+    const sent = calls().length;
+    pixel.trackVideo();
+    window.history.replaceState(null, '', '/calculadora');
+    pixel.startPixel();
+    pixel.trackVideo();
+
+    expect(calls()).toHaveLength(sent);
+  });
+
   it('sends none of the new events without consent or outside /excel', async () => {
     const pixel = await load();
     pixel.trackSection('faq');
