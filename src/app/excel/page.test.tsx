@@ -21,6 +21,7 @@ describe('/excel landing', () => {
     render(<ExcelPage />);
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Míralo funcionando en 1 minuto',
       'El problema',
       'Lo que vas a saber',
       'Qué incluye',
