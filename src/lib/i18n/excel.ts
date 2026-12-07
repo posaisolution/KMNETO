@@ -1,6 +1,9 @@
 const PROMISE =
   'En 15 minutos ves cuánto te queda DE VERDAD después de gasolina, renta e imprevistos. Para saber qué app y qué días te dejan más dinero, anota tu día (30 segundos) durante al menos dos semanas.';
 
+/** Single source for the Excel price shown on /excel and in the free calculator. */
+export const EXCEL_PRICE = '$149';
+
 /** Copy for the /excel sales landing page (es-MX). */
 export const excelMessages = {
   seo: {
@@ -8,7 +11,7 @@ export const excelMessages = {
     description: PROMISE,
     imageAlt: 'Calculadora de Ganancia Real de KmNeto',
   },
-  cta: 'Quiero saber mi ganancia real · $149 MXN',
+  cta: `Quiero saber mi ganancia real · ${EXCEL_PRICE} MXN`,
   hero: {
     label: 'PARA CHOFERES DE UBER · DiDi · inDrive',
     title: 'La app te dice que ganas $152 por hora. En realidad ganas $58.',
@@ -19,6 +22,13 @@ export const excelMessages = {
     appPays: { label: 'LA APP TE PAGA', value: '$152/h' },
     realEarnings: { label: 'REALMENTE GANAS', value: '$58/h' },
     terms: 'Pago único · Sin suscripción · Garantía de 7 días',
+  },
+  priceTop: {
+    label: 'Precio y qué incluye',
+    headline: `${EXCEL_PRICE} MXN · pago único · 7 días de garantía`,
+    detail:
+      'Excel + Guía PDF "Tu Ganancia Real" (9 páginas) + bono de mantenimiento. Sin suscripción.',
+    cta: 'Quiero mi Excel',
   },
   problem: {
     title: 'El problema',
@@ -100,7 +110,7 @@ export const excelMessages = {
     },
   },
   price: {
-    title: '$149 MXN · pago único',
+    title: `${EXCEL_PRICE} MXN · pago único`,
     includes: [
       'Calculadora de Ganancia Real (Excel)',
       'Guía PDF "Tu Ganancia Real" (9 páginas)',
@@ -158,6 +168,12 @@ export const excelMessages = {
         answer: 'Tienes 7 días de garantía. Si no te sirve, pides tu reembolso desde Hotmart.',
       },
     ],
+  },
+  about: {
+    title: '¿Quién hizo KmNeto?',
+    initial: 'R',
+    body: 'Soy R. Robledo, de Tijuana. Rento autos para choferes de Uber y DiDi, así que veo todos los días lo mismo: la app te dice lo que cobraste, pero no lo que te quedó después de gasolina, renta e imprevistos. Hice esta calculadora para saber la ganancia real por hora, por día y por app, con los números de cada chofer.',
+    contactLead: '¿Dudas antes de comprar? Escríbeme a',
   },
   contact: { lead: '¿Tienes dudas? Escríbenos a', email: 'acadevly@gmail.com' },
   closing: { title: 'Deja de manejar a ciegas.' },

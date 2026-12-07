@@ -28,6 +28,7 @@ describe('/excel landing', () => {
       'Cómo funciona',
       '¿Para quién es?',
       '$149 MXN · pago único',
+      '¿Quién hizo KmNeto?',
       'Preguntas frecuentes',
       'Deja de manejar a ciegas.',
     ]);
@@ -40,6 +41,64 @@ describe('/excel landing', () => {
 
     expect(buttons).toHaveLength(3);
     buttons.forEach((button) => expect(button).toHaveAttribute('href', CHECKOUT_URL));
+    expect(screen.getByRole('link', { name: 'Quiero mi Excel' })).toHaveAttribute(
+      'href',
+      CHECKOUT_URL,
+    );
+  });
+
+  it('shows a compact price block after the example figures and before the problem', () => {
+    render(<ExcelPage />);
+
+    const block = screen.getByRole('group', { name: 'Precio y qué incluye' });
+    expect(block).toHaveTextContent('$149 MXN · pago único · 7 días de garantía');
+    expect(block).toHaveTextContent(
+      'Excel + Guía PDF "Tu Ganancia Real" (9 páginas) + bono de mantenimiento. Sin suscripción.',
+    );
+    expect(within(block).getByRole('link', { name: 'Quiero mi Excel' })).toBeInTheDocument();
+
+    const figures = screen.getByRole('group', { name: 'Ejemplo, no son tus cifras' });
+    const problem = screen.getByRole('heading', { name: 'El problema' });
+    expect(figures.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(block.compareDocumentPosition(problem)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('keeps the hero buy button before the new price block', () => {
+    render(<ExcelPage />);
+
+    const [hero] = screen.getAllByRole('link', { name: /quiero saber mi ganancia real/i });
+    const block = screen.getByRole('group', { name: 'Precio y qué incluye' });
+    expect(hero.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('introduces the maker before the FAQ with a decorative initial and a contact link', () => {
+    const { container } = render(<ExcelPage />);
+
+    const heading = screen.getByRole('heading', { name: '¿Quién hizo KmNeto?' });
+    const section = heading.closest('section')!;
+    expect(section).toHaveTextContent(
+      'Soy R. Robledo, de Tijuana. Rento autos para choferes de Uber y DiDi, así que veo todos los días lo mismo: la app te dice lo que cobraste, pero no lo que te quedó después de gasolina, renta e imprevistos. Hice esta calculadora para saber la ganancia real por hora, por día y por app, con los números de cada chofer.',
+    );
+    expect(section).toHaveTextContent('¿Dudas antes de comprar? Escríbeme a acadevly@gmail.com');
+    expect(within(section).getByRole('link', { name: 'acadevly@gmail.com' })).toHaveAttribute(
+      'href',
+      'mailto:acadevly@gmail.com',
+    );
+    const avatar = section.querySelector('[aria-hidden="true"]');
+    expect(avatar).toHaveTextContent(/^R$/);
+    expect(within(section).queryAllByRole('img')).toHaveLength(0);
+
+    const faq = screen.getByRole('heading', { name: 'Preguntas frecuentes' });
+    expect(heading.compareDocumentPosition(faq)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(container.querySelector('#quien-hizo')).toBe(section);
+  });
+
+  it('exposes the sections whose visibility is measured', () => {
+    const { container } = render(<ExcelPage />);
+
+    for (const id of ['precio-arriba', 'quien-hizo', 'faq', 'cierre']) {
+      expect(container.querySelector(`#${id}`)).not.toBeNull();
+    }
   });
 
   it('shows the example month, the FAQ accordion, images and the way home', () => {
@@ -109,9 +168,9 @@ describe('/excel landing', () => {
     render(<ExcelPage />);
 
     const links = screen.getAllByRole('link', { name: 'acadevly@gmail.com' });
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
     links.forEach((link) => expect(link).toHaveAttribute('href', 'mailto:acadevly@gmail.com'));
-    expect(screen.getByRole('contentinfo')).toContainElement(links[1]);
+    expect(screen.getByRole('contentinfo')).toContainElement(links[2]);
   });
 
   it('exposes SEO and social metadata', () => {

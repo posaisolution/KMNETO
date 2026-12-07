@@ -52,14 +52,78 @@ describe('Meta pixel', () => {
     ]);
   });
 
-  it('sends InitiateCheckout with no extra data while active', async () => {
+  it.each(['hero', 'price-top', 'sticky', 'price-bottom', 'bottom'] as const)(
+    'sends InitiateCheckout with only the %s button as parameter while active',
+    async (button) => {
+      const pixel = await load();
+      pixel.startPixel();
+      document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+      pixel.trackCheckout(button);
+
+      expect(calls().at(-1)).toEqual(['trackSingle', ID, 'InitiateCheckout', { button }]);
+    },
+  );
+
+  it('sends each section view once, as a custom event with only the section name', async () => {
     const pixel = await load();
     pixel.startPixel();
     document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
 
-    pixel.trackCheckout();
+    pixel.trackSection('faq');
+    pixel.trackSection('faq');
+    pixel.trackSection('about');
 
-    expect(calls().at(-1)).toEqual(['trackSingle', ID, 'InitiateCheckout']);
+    expect(calls().slice(-2)).toEqual([
+      ['trackSingleCustom', ID, 'SectionView', { section: 'faq' }],
+      ['trackSingleCustom', ID, 'SectionView', { section: 'about' }],
+    ]);
+  });
+
+  it('holds a section view seen before the script loaded and sends it after PageView', async () => {
+    const pixel = await load();
+    pixel.startPixel();
+
+    pixel.trackSection('price-top');
+    expect(calls()).toEqual([]);
+
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+    expect(calls().slice(-2)).toEqual([
+      ['trackSingle', ID, 'PageView'],
+      ['trackSingleCustom', ID, 'SectionView', { section: 'price-top' }],
+    ]);
+  });
+
+  it('sends the contact click as a custom event with no data', async () => {
+    const pixel = await load();
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+    pixel.trackContact();
+
+    expect(calls().at(-1)).toEqual(['trackSingleCustom', ID, 'ContactClick']);
+  });
+
+  it('sends none of the new events without consent or outside /excel', async () => {
+    const pixel = await load();
+    pixel.trackSection('faq');
+    pixel.trackContact();
+    pixel.trackCheckout('hero');
+    expect(window.fbq).toBeUndefined();
+
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+    pixel.stopPixel();
+    const sent = calls().length;
+    pixel.trackSection('bottom');
+    pixel.trackContact();
+    pixel.trackCheckout('hero');
+    window.history.replaceState(null, '', '/calculadora');
+    pixel.startPixel();
+    pixel.trackContact();
+
+    expect(calls()).toHaveLength(sent);
   });
 
   it('sends nothing once stopped, and revokes consent', async () => {
@@ -69,7 +133,7 @@ describe('Meta pixel', () => {
     pixel.stopPixel();
     const sent = calls().length;
 
-    pixel.trackCheckout();
+    pixel.trackCheckout('hero');
 
     expect(calls()).toHaveLength(sent);
     expect(calls().at(-1)).toEqual(['consent', 'revoke']);
@@ -81,7 +145,7 @@ describe('Meta pixel', () => {
     window.history.replaceState(null, '', '/calculadora');
 
     document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
-    pixel.trackCheckout();
+    pixel.trackCheckout('hero');
 
     expect(calls()).toEqual([]);
   });

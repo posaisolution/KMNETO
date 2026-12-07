@@ -35,7 +35,7 @@ export function StickyBuyBar({ heroId, children }: Props) {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0F1E36]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
-      <BuyButton>{children}</BuyButton>
+      <BuyButton placement="sticky">{children}</BuyButton>
     </div>
   );
 }
