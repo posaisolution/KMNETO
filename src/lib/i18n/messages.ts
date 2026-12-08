@@ -346,6 +346,12 @@ export const messages = {
       canceledUntil: (fecha: string) => `Conservas Pro hasta ${fecha}`,
       canceledNoDate: 'Tu suscripción fue cancelada.',
       backToDashboard: 'Volver a mi panel',
+      accountTitle: 'Tu cuenta',
+      emailLabel: 'Correo electrónico',
+      nameLabel: 'Nombre',
+      supportTitle: 'Ayuda',
+      supportLead: '¿Tienes dudas o algún problema? Escríbenos a',
+      supportEmail: 'acadevly@gmail.com',
       password: {
         title: 'Cambiar contraseña',
         current: 'Contraseña actual',

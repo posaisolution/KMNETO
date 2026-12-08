@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { CambiarContrasenaForm } from '@/components/cuenta/cambiar-contrasena-form';
 import { InstallAppButton } from '@/components/install-app-button';
 import { CancelarSuscripcion } from '@/components/pro/cancelar-suscripcion';
 import { auth } from '@/lib/auth';
@@ -12,6 +13,7 @@ import { estadoPlan, puedeCancelar, type PlanUser } from '@/lib/billing/plan';
 import { env } from '@/lib/env';
 import { formatearFecha } from '@/lib/format-date';
 import { messages } from '@/lib/i18n/messages';
+import { prisma } from '@/lib/prisma';
 
 export const instant = false;
 
@@ -42,6 +44,11 @@ export default async function CuentaPage() {
     cancelRequestedAt: plan.cancelRequestedAt,
   };
 
+  const account = await prisma.user.findFirst({
+    where: { id: session.user.id, deletedAt: null },
+    select: { email: true, name: true },
+  });
+
   const estado = estadoPlan(user, new Date(), env.PRO_GRACE_DAYS);
   const hasta = plan.paidUntil ? formatearFecha(plan.paidUntil) : null;
   const etiqueta =
@@ -60,6 +67,24 @@ export default async function CuentaPage() {
 
         <h1 className="text-3xl font-extrabold tracking-tight text-fg">{copy.title}</h1>
 
+        <section className="space-y-3 rounded-3xl border border-line bg-surface p-5 shadow-sm">
+          <p className="text-sm font-semibold uppercase tracking-wide text-dim">
+            {copy.accountTitle}
+          </p>
+          <div>
+            <p className="text-sm text-muted">{copy.emailLabel}</p>
+            <p className="break-all text-base font-semibold text-fg">{account?.email}</p>
+          </div>
+          {account?.name ? (
+            <div>
+              <p className="text-sm text-muted">{copy.nameLabel}</p>
+              <p className="text-base font-semibold text-fg">{account.name}</p>
+            </div>
+          ) : null}
+        </section>
+
+        {/* TODO(billing-portal): payment method and billing history links go here once the
+            Mercado Pago customer portal is defined. Nothing is shown until then. */}
         <section className="space-y-3 rounded-3xl border border-line bg-surface p-5 shadow-sm">
           <p className="text-sm font-semibold uppercase tracking-wide text-dim">
             {copy.planLabel}
@@ -84,6 +109,24 @@ export default async function CuentaPage() {
         <InstallAppButton />
 
         {puedeCancelar(user) ? <CancelarSuscripcion paidUntilLabel={hasta} /> : null}
+
+        <section className="space-y-4 rounded-3xl border border-line bg-surface p-5 shadow-sm">
+          <h2 className="text-lg font-bold text-fg">{copy.password.title}</h2>
+          <CambiarContrasenaForm />
+        </section>
+
+        <section className="space-y-2 rounded-3xl border border-line bg-surface p-5 shadow-sm">
+          <h2 className="text-lg font-bold text-fg">{copy.supportTitle}</h2>
+          <p className="text-base text-muted">
+            {copy.supportLead}{' '}
+            <a
+              href={`mailto:${copy.supportEmail}`}
+              className="font-semibold text-fg underline underline-offset-2"
+            >
+              {copy.supportEmail}
+            </a>
+          </p>
+        </section>
       </div>
     </main>
   );
