@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 import CuentaPage from './page';
@@ -48,6 +48,8 @@ function plan(overrides: Partial<Awaited<ReturnType<typeof getPlanUsuario>>> = {
 }
 
 describe('CuentaPage', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(auth).mockResolvedValue({ user: { id: 'u1' } } as never);
@@ -178,5 +180,24 @@ describe('CuentaPage', () => {
 
     expect(screen.getByText('Pro')).toBeInTheDocument();
     expect(screen.getByText(/CANCEL-STUB/)).toBeInTheDocument();
+  });
+
+  it('shows the WhatsApp button with the app message when configured', async () => {
+    vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '525500000000');
+    vi.mocked(getPlanUsuario).mockResolvedValue(plan());
+    render(await CuentaPage());
+
+    const link = screen.getByRole('link', { name: 'Escríbenos por WhatsApp' });
+    expect(link.getAttribute('href')).toContain(
+      encodeURIComponent('Hola, soy usuario de KmNeto y tengo una duda'),
+    );
+  });
+
+  it('hides the WhatsApp button when it is not configured', async () => {
+    vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '');
+    vi.mocked(getPlanUsuario).mockResolvedValue(plan());
+    render(await CuentaPage());
+
+    expect(screen.queryByRole('link', { name: 'Escríbenos por WhatsApp' })).toBeNull();
   });
 });
