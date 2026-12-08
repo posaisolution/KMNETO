@@ -179,6 +179,11 @@ export const messages = {
     note: 'Pago único, sin suscripción.',
     button: 'Ver el Excel',
   },
+  whatsapp: {
+    ariaLabel: 'Escríbenos por WhatsApp',
+    mensajeExcel: 'Hola, tengo una duda sobre el Excel de KmNeto',
+    mensajeApp: 'Hola, soy usuario de KmNeto y tengo una duda',
+  },
   resultados: {
     neto: 'Ganancia neta',
     netoPorViaje: 'Neto por viaje',
