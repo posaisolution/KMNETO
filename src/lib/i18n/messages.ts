@@ -457,6 +457,16 @@ export const messages = {
       unaJornada: 'jornada',
       sinDatos: 'Todavía no hay suficientes jornadas para comparar días.',
     },
+    plataformas: {
+      title: '¿Qué app te deja más?',
+      hint: 'Cada app se calcula con la suma de todas sus jornadas de un día.',
+      sinDatos: 'Registra jornadas de al menos dos apps para compararlas',
+      excluyeVarias: 'La opción «Varias» no entra en esta comparación.',
+      mejor: 'Mejor por hora',
+      porHora: 'Por hora',
+      porViaje: 'Por viaje',
+      porKm: 'Por km',
+    },
     reto: {
       title: 'Reto semanal',
       subtitle:

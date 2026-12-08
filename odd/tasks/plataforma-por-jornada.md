@@ -24,7 +24,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 - [x] T2 Pure `compararPlataformas` in `src/lib/calc/` with hand-calculated tests (weighted totals, VARIAS/null excluded, zero divisions, best pick, <2 platforms). Route: delegated writer.
 - [x] T3 Selector in /calculadora and /dashboard/periodos/[id]; default = last used. Route: delegated writer.
 - [x] T4 Platform shown on each historial card ("Sin plataforma" for null). Route: delegated writer.
-- [ ] T5 Métricas section "¿Qué app te deja más?" using T2. Route: delegated writer.
+- [x] T5 Métricas section "¿Qué app te deja más?" using T2. Route: delegated writer.
 - [ ] T6 Full checks (tests, typecheck, lint, build) and evidence below.
 
 ## Delivery
@@ -35,8 +35,8 @@ Production note: the migration must be applied in production (`prisma migrate de
 - T1 (commit b34656a "feat(db): add optional plataforma to periodos"): RED = validation.test.ts + actions/periodos.test.ts, 5 failed / 23 passed (plataforma not accepted/persisted). GREEN = 2 files, 28 passed; `tsc --noEmit` clean. Docker unavailable locally, so migration `20261208120000_periodo_plataforma` was written by hand (CREATE TYPE "Plataforma"; ALTER TABLE "Periodo" ADD COLUMN "plataforma" "Plataforma" nullable) and `prisma generate` run; it was NOT applied to any DB.
 - T2 (commit 4a7cfc3 "feat(calc): compare platforms by net per hour, trip and km"): RED = plataformas.test.ts failed to load (module `./plataformas` missing, "no tests"). GREEN = src/lib/calc 2 files, 26 passed; `tsc --noEmit` clean.
 - T3 (commit 9f70a5c "feat(calculadora): add platform selector"): RED = 10 failed / 23 passed across selector, calculadora page and periodos/[id] page tests (component and props missing). GREEN = 3 files, 37 passed; `tsc --noEmit` clean.
-
-- T4 (commit 9f70a5c is T3; T4 subject "feat(historial): show the platform on each jornada"): RED = 2 failed / 5 passed in dashboard/page.test.tsx (platform label absent). GREEN = 7 passed; `tsc --noEmit` clean.
+- T4 (commit 7758a23 "feat(historial): show the platform on each jornada"): RED = 2 failed / 5 passed in dashboard/page.test.tsx (platform label absent). GREEN = 7 passed; `tsc --noEmit` clean.
+- T5 (subject "feat(metricas): add the "¿Qué app te deja más?" comparison"): RED = 3 failed / 5 passed in metricas/page.test.tsx (section absent). GREEN = 8 passed; `tsc --noEmit` clean.
 
 ## Next step
-T5.
+T6.
