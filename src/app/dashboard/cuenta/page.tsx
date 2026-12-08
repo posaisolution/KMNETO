@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { CambiarContrasenaForm } from '@/components/cuenta/cambiar-contrasena-form';
+import { EliminarCuentaForm } from '@/components/cuenta/eliminar-cuenta-form';
 import { InstallAppButton } from '@/components/install-app-button';
 import { CancelarSuscripcion } from '@/components/pro/cancelar-suscripcion';
 import { auth } from '@/lib/auth';
@@ -126,6 +127,11 @@ export default async function CuentaPage() {
               {copy.supportEmail}
             </a>
           </p>
+        </section>
+
+        <section className="space-y-3 rounded-3xl border border-danger/30 bg-surface p-5 shadow-sm">
+          <h2 className="text-lg font-bold text-danger">{copy.eliminar.title}</h2>
+          <EliminarCuentaForm />
         </section>
       </div>
     </main>

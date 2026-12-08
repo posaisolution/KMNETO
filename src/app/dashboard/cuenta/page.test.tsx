@@ -11,6 +11,9 @@ vi.mock('@/lib/auth', () => ({ auth: vi.fn() }));
 vi.mock('@/lib/billing/acceso-usuario', () => ({ getPlanUsuario: vi.fn() }));
 vi.mock('@/lib/env', () => ({ env: { PRO_GRACE_DAYS: 3 } }));
 vi.mock('@/lib/prisma', () => ({ prisma: { user: { findFirst: vi.fn() } } }));
+vi.mock('@/components/cuenta/eliminar-cuenta-form', () => ({
+  EliminarCuentaForm: () => <div>DELETE-FORM-STUB</div>,
+}));
 vi.mock('@/components/cuenta/cambiar-contrasena-form', () => ({
   CambiarContrasenaForm: () => <div>PASSWORD-FORM-STUB</div>,
 }));
@@ -63,6 +66,14 @@ describe('CuentaPage', () => {
     expect(prisma.user.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: 'u1', deletedAt: null } }),
     );
+  });
+
+  it('renders the delete account section', async () => {
+    vi.mocked(getPlanUsuario).mockResolvedValue(plan());
+    render(await CuentaPage());
+
+    expect(screen.getByRole('heading', { name: 'Eliminar cuenta' })).toBeInTheDocument();
+    expect(screen.getByText('DELETE-FORM-STUB')).toBeInTheDocument();
   });
 
   it('omits the name row when the user has no name', async () => {

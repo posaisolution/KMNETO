@@ -360,6 +360,17 @@ export const messages = {
       supportTitle: 'Ayuda',
       supportLead: '¿Tienes dudas o algún problema? Escríbenos a',
       supportEmail: 'acadevly@gmail.com',
+      eliminar: {
+        title: 'Eliminar cuenta',
+        body: 'Se borran tu cuenta y todos tus datos guardados: jornadas, imprevistos y Mi carro. Si tienes una suscripción activa, la cancelamos primero. Esto no se puede deshacer.',
+        inputLabel: 'Para confirmar, escribe ELIMINAR',
+        submit: 'Eliminar mi cuenta',
+        submitting: 'Eliminando…',
+        confirmError: 'Escribe ELIMINAR exactamente como aparece para confirmar.',
+        cancelFailed:
+          'No pudimos cancelar tu suscripción, así que no eliminamos tu cuenta. Intenta de nuevo en un momento.',
+        deleteFailed: 'No pudimos eliminar tu cuenta. Intenta de nuevo en un momento.',
+      },
       password: {
         title: 'Cambiar contraseña',
         current: 'Contraseña actual',
@@ -701,7 +712,7 @@ export const messages = {
       },
       {
         title: 'Cuánto tiempo los conservamos',
-        body: 'Mientras tu cuenta exista. Si pides la eliminación de tu cuenta, borramos tus datos personales y tus cálculos.',
+        body: 'Mientras tu cuenta exista. Si pides la eliminación de tu cuenta, borramos tus datos personales y tus cálculos. Puedes eliminar tu cuenta y todos tus datos guardados desde Mi cuenta.',
       },
       {
         title: 'Tus derechos',
