@@ -10,6 +10,7 @@ import { prefillDesdePerfil, type PerfilCarro } from "@/lib/perfil-carro";
 import { calcularPeriodo, EntradaPeriodo, ResultadoPeriodo } from "@/lib/calc";
 import { savePeriodoAction, updatePeriodoAction } from "@/lib/actions/periodos";
 import { messages } from "@/lib/i18n/messages";
+import { mensajeResultado } from "@/lib/i18n/explicar-resultado";
 import { explicarMetrica, MetricaId } from "@/lib/i18n/explicaciones";
 import {
   formatearMoneda,
@@ -549,6 +550,9 @@ function ResultadosSection({
           }`}
         >
           {formatearMoneda(resultado.neto)}
+        </p>
+        <p role="status" className="mt-3 text-sm font-medium leading-relaxed text-fg">
+          {mensajeResultado(resultado, tipo)}
         </p>
       </div>
 

@@ -11,7 +11,13 @@ import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { formatearCantidad, formatearMoneda } from '@/lib/calc/format';
 import { compararPlataformas } from '@/lib/calc/plataformas';
 import { messages } from '@/lib/i18n/messages';
-import { mejoresDias, resumir, ultimaSemana, type RegistroDia } from '@/lib/metricas';
+import {
+  jornadaMasCara,
+  mejoresDias,
+  resumir,
+  ultimaSemana,
+  type RegistroDia,
+} from '@/lib/metricas';
 import { resultadoDe } from '@/lib/periodos';
 import { prisma } from '@/lib/prisma';
 
@@ -52,15 +58,22 @@ export default async function MetricasPage() {
     take: 60,
   });
 
-  const registros: RegistroDia[] = periodos.map((periodo) => ({
-    fecha: periodo.fechaInicio,
-    neto: resultadoDe(periodo).neto,
-    viajes: periodo.viajes,
-    km: periodo.km,
-    horas: periodo.horasConectado,
-  }));
+  const registros: RegistroDia[] = periodos.map((periodo) => {
+    const resultado = resultadoDe(periodo);
+    return {
+      id: periodo.id,
+      fecha: periodo.fechaInicio,
+      neto: resultado.neto,
+      costoTotal: resultado.costoTotal,
+      viajes: periodo.viajes,
+      km: periodo.km,
+      horas: periodo.horasConectado,
+    };
+  });
 
-  const resumen = resumir(ultimaSemana(registros));
+  const ventana = ultimaSemana(registros);
+  const resumen = resumir(ventana);
+  const jornadaCara = jornadaMasCara(ventana);
   const dias = mejoresDias(registros);
   // Same window as the rest of the page; the totals come from the calc engine.
   const comparacion = compararPlataformas(
@@ -182,6 +195,7 @@ export default async function MetricasPage() {
             netoPorViaje={resumen?.netoPorViaje ?? null}
             netoPorHora={resumen?.netoPorHora ?? null}
             jornadas={resumen?.jornadas ?? 0}
+            jornadaCaraId={jornadaCara?.id ?? null}
           />
 
           <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm">

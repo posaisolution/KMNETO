@@ -1,28 +1,40 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { formatearCantidad, formatearMoneda } from '@/lib/calc/format';
 import { messages } from '@/lib/i18n/messages';
-import { estimarMeta } from '@/lib/metricas';
+import { evaluarReto, META_SEMANAL_MAXIMA, validarMetaSemanal } from '@/lib/metricas';
 
 type Props = {
   netoPorViaje: number | null;
   netoPorHora: number | null;
   jornadas: number;
+  /** Jornada con el costo total más alto de la misma ventana; null si no hay. */
+  jornadaCaraId: string | null;
 };
 
-export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas }: Props) {
+export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas, jornadaCaraId }: Props) {
   const [meta, setMeta] = useState('');
   const copys = messages.metricas.reto;
 
-  const metaNumerica = Number(meta);
+  const validacion = validarMetaSemanal(meta);
+  const metaNumerica = validacion.tipo === 'valida' ? validacion.valor : null;
+  const error =
+    validacion.tipo === 'invalida'
+      ? validacion.motivo === 'masDelMaximo'
+        ? copys.errores.masDelMaximo(formatearMoneda(META_SEMANAL_MAXIMA, 0))
+        : copys.errores[validacion.motivo]
+      : null;
   const hayPromedios = netoPorViaje !== null || netoPorHora !== null;
 
-  const estimacion =
-    hayPromedios && Number.isFinite(metaNumerica) && metaNumerica > 0
-      ? estimarMeta({ metaSemanal: metaNumerica, netoPorViaje, netoPorHora })
-      : null;
+  const { estado, estimacion, pocasJornadas } = evaluarReto({
+    metaSemanal: metaNumerica,
+    netoPorViaje,
+    netoPorHora,
+    jornadas,
+  });
 
   return (
     <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm">
@@ -39,18 +51,41 @@ export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas }: Props) {
         id="meta-semanal"
         type="number"
         inputMode="numeric"
-        min={0}
+        min={1}
+        max={META_SEMANAL_MAXIMA}
         step={100}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? 'meta-semanal-error' : undefined}
         value={meta}
         onChange={(event) => setMeta(event.target.value)}
         placeholder={copys.placeholder}
         className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-base tabular-nums text-fg placeholder:text-dim focus:border-gain focus:outline-none"
       />
 
-      {!hayPromedios ? (
+      {error ? (
+        <p id="meta-semanal-error" role="alert" className="mt-1.5 text-xs font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
+
+      {estado === 'sinDatos' ? (
         <p className="mt-4 rounded-2xl bg-surface-2 p-4 text-sm leading-relaxed text-muted">
           {copys.sinEstimacion}
         </p>
+      ) : null}
+
+      {estado === 'sinMargen' ? (
+        <div className="mt-4 rounded-2xl bg-danger-soft p-4" role="status">
+          <p className="text-sm font-medium leading-relaxed text-fg">{copys.sinMargen}</p>
+          {jornadaCaraId ? (
+            <Link
+              href={`/dashboard/periodos/${jornadaCaraId}`}
+              className="mt-2 inline-flex min-h-12 items-center text-sm font-semibold text-fg underline underline-offset-2"
+            >
+              {copys.verJornadaCara}
+            </Link>
+          ) : null}
+        </div>
       ) : null}
 
       {estimacion ? (
@@ -86,6 +121,11 @@ export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas }: Props) {
             {copys.baseViaje}: {formatearMoneda(netoPorViaje)} · {copys.baseHora}:{' '}
             {formatearMoneda(netoPorHora)}
           </p>
+          {pocasJornadas ? (
+            <p className="mt-1 text-xs font-medium leading-relaxed text-fg">
+              {copys.pocasJornadas}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </section>

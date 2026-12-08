@@ -14,6 +14,10 @@ export type RegistroDia = {
   km: number;
   /** Horas conectado, solo si la jornada las capturó. */
   horas: number | null;
+  /** Identificador de la jornada guardada, para enlazarla. */
+  id?: string;
+  /** Costo total de la jornada, tal como lo calculó el motor. */
+  costoTotal?: number;
 };
 
 export type Resumen = {
@@ -186,4 +190,113 @@ export function estimarMeta({
     horas,
     alcanzable: viajes !== null || horas !== null,
   };
+}
+
+/** Con menos jornadas que estas, el promedio es poco confiable. */
+export const JORNADAS_MINIMAS_RETO = 3;
+
+export type EstadoReto = 'sinDatos' | 'sinMargen' | 'estimable';
+
+export type EvaluacionReto = {
+  /**
+   * - `sinDatos`: no hay promedios.
+   * - `sinMargen`: el neto por viaje o por hora es cero o negativo.
+   * - `estimable`: hay promedios positivos con los que estimar.
+   */
+  estado: EstadoReto;
+  /** Solo en `estimable` y con una meta válida. */
+  estimacion: EstimacionMeta | null;
+  pocasJornadas: boolean;
+};
+
+/**
+ * Decide qué le mostramos al chofer en el reto semanal. Un promedio en cero o
+ * negativo no se puede estimar: se explica en vez de mostrar un guion.
+ */
+export function evaluarReto({
+  metaSemanal,
+  netoPorViaje,
+  netoPorHora,
+  jornadas,
+}: {
+  metaSemanal: number | null;
+  netoPorViaje: number | null;
+  netoPorHora: number | null;
+  jornadas: number;
+}): EvaluacionReto {
+  const pocasJornadas = jornadas < JORNADAS_MINIMAS_RETO;
+
+  if (netoPorViaje === null && netoPorHora === null) {
+    return { estado: 'sinDatos', estimacion: null, pocasJornadas };
+  }
+
+  const sinMargen =
+    (netoPorViaje !== null && netoPorViaje <= 0) ||
+    (netoPorHora !== null && netoPorHora <= 0);
+
+  if (sinMargen) {
+    return { estado: 'sinMargen', estimacion: null, pocasJornadas };
+  }
+
+  const estimacion =
+    metaSemanal !== null && Number.isFinite(metaSemanal) && metaSemanal > 0
+      ? estimarMeta({ metaSemanal, netoPorViaje, netoPorHora })
+      : null;
+
+  return { estado: 'estimable', estimacion, pocasJornadas };
+}
+
+/**
+ * Jornada con el costo total más alto. En un empate gana la primera de la
+ * lista (la página las ordena de más reciente a más antigua).
+ */
+export function jornadaMasCara(
+  registros: RegistroDia[],
+): { id: string; costoTotal: number } | null {
+  let mejor: { id: string; costoTotal: number } | null = null;
+
+  for (const registro of registros) {
+    if (registro.id === undefined || registro.costoTotal === undefined) {
+      continue;
+    }
+    if (mejor === null || registro.costoTotal > mejor.costoTotal) {
+      mejor = { id: registro.id, costoTotal: registro.costoTotal };
+    }
+  }
+
+  return mejor;
+}
+
+/** Tope de la meta semanal en pesos. */
+export const META_SEMANAL_MAXIMA = 100_000;
+
+export type ValidacionMeta =
+  | { tipo: 'vacia' }
+  | { tipo: 'valida'; valor: number }
+  | { tipo: 'invalida'; motivo: 'noNumero' | 'noPositiva' | 'masDelMaximo' };
+
+/**
+ * Valida lo que el chofer escribe como meta semanal: solo números positivos,
+ * hasta META_SEMANAL_MAXIMA. Vacío no es un error: todavía no hay meta.
+ */
+export function validarMetaSemanal(texto: string): ValidacionMeta {
+  const limpio = texto.trim().replace(/,/g, '');
+
+  if (limpio === '') {
+    return { tipo: 'vacia' };
+  }
+
+  const valor = Number(limpio);
+
+  if (!Number.isFinite(valor)) {
+    return { tipo: 'invalida', motivo: 'noNumero' };
+  }
+  if (valor <= 0) {
+    return { tipo: 'invalida', motivo: 'noPositiva' };
+  }
+  if (valor > META_SEMANAL_MAXIMA) {
+    return { tipo: 'invalida', motivo: 'masDelMaximo' };
+  }
+
+  return { tipo: 'valida', valor };
 }

@@ -144,3 +144,28 @@ describe('MetricasPage — ¿Qué app te deja más?', () => {
     expect(screen.queryByRole('heading', { name: '¿Qué app te deja más?' })).toBeNull();
   });
 });
+
+describe('MetricasPage — Reto semanal sin margen', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    authMock.mockResolvedValue({ user: { id: 'u1' } } as never);
+    accesoMock.mockResolvedValue(acceso(true));
+  });
+
+  it('explains the challenge and links to the costliest jornada of the window, scoped to the user', async () => {
+    // ingreso 900; costos 1500, 2000 y 1200 -> netos -600, -1100 y -300; la más cara es "b"
+    findMany.mockResolvedValueOnce([
+      fila({ id: 'a', gastoRealGasolina: 1500 }),
+      fila({ id: 'b', gastoRealGasolina: 2000 }),
+      fila({ id: 'c', gastoRealGasolina: 1200 }),
+    ] as never);
+    render(await MetricasPage());
+
+    expect(screen.getByText(/no llegas a la meta/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /jornada donde más gastaste/i })).toHaveAttribute(
+      'href',
+      '/dashboard/periodos/b',
+    );
+    expect(findMany.mock.calls[0][0]).toMatchObject({ where: { userId: 'u1' } });
+  });
+});

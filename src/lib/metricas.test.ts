@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   estimarMeta,
+  evaluarReto,
+  jornadaMasCara,
+  validarMetaSemanal,
   mejoresDias,
   resumir,
   ultimaSemana,
@@ -166,5 +169,115 @@ describe('estimarMeta', () => {
     expect(estimacion.viajes).toBeNull();
     expect(estimacion.horas).toBeNull();
     expect(estimacion.alcanzable).toBe(false);
+  });
+});
+
+describe('evaluarReto', () => {
+  it('estimates with positive averages', () => {
+    // meta 5000 / 25 por viaje = 200 viajes; 5000 / 50 por hora = 100 horas
+    const reto = evaluarReto({ metaSemanal: 5000, netoPorViaje: 25, netoPorHora: 50, jornadas: 5 });
+
+    expect(reto.estado).toBe('estimable');
+    expect(reto.estimacion).toMatchObject({ viajes: 200, horas: 100 });
+    expect(reto.pocasJornadas).toBe(false);
+  });
+
+  it('flags a negative net per trip as without margin and gives no estimate', () => {
+    const reto = evaluarReto({ metaSemanal: 5000, netoPorViaje: -3, netoPorHora: 10, jornadas: 5 });
+
+    expect(reto.estado).toBe('sinMargen');
+    expect(reto.estimacion).toBeNull();
+  });
+
+  it('flags a net per hour of exactly zero as without margin', () => {
+    const reto = evaluarReto({ metaSemanal: 5000, netoPorViaje: 10, netoPorHora: 0, jornadas: 5 });
+
+    expect(reto.estado).toBe('sinMargen');
+  });
+
+  it('flags without margin even before the driver writes a goal', () => {
+    const reto = evaluarReto({ metaSemanal: null, netoPorViaje: -1, netoPorHora: null, jornadas: 4 });
+
+    expect(reto.estado).toBe('sinMargen');
+  });
+
+  it('has no data when both averages are null', () => {
+    const reto = evaluarReto({ metaSemanal: 5000, netoPorViaje: null, netoPorHora: null, jornadas: 0 });
+
+    expect(reto.estado).toBe('sinDatos');
+    expect(reto.estimacion).toBeNull();
+  });
+
+  it('is estimable without an estimate while there is no valid goal', () => {
+    expect(
+      evaluarReto({ metaSemanal: null, netoPorViaje: 25, netoPorHora: null, jornadas: 5 }),
+    ).toMatchObject({ estado: 'estimable', estimacion: null });
+    expect(
+      evaluarReto({ metaSemanal: 0, netoPorViaje: 25, netoPorHora: null, jornadas: 5 }).estimacion,
+    ).toBeNull();
+  });
+
+  it('warns about few jornadas below three, not at three', () => {
+    const base = { metaSemanal: 5000, netoPorViaje: 25, netoPorHora: 50 };
+
+    expect(evaluarReto({ ...base, jornadas: 1 }).pocasJornadas).toBe(true);
+    expect(evaluarReto({ ...base, jornadas: 2 }).pocasJornadas).toBe(true);
+    expect(evaluarReto({ ...base, jornadas: 3 }).pocasJornadas).toBe(false);
+  });
+});
+
+describe('jornadaMasCara', () => {
+  const dia = (id: string | undefined, costoTotal: number | undefined) => ({
+    ...registro(lunes2Nov, 0, 1, 1, null),
+    id,
+    costoTotal,
+  });
+
+  it('returns the jornada with the highest total cost', () => {
+    expect(jornadaMasCara([dia('a', 300), dia('b', 900), dia('c', 450)])).toEqual({
+      id: 'b',
+      costoTotal: 900,
+    });
+  });
+
+  it('keeps the first one on a tie', () => {
+    expect(jornadaMasCara([dia('a', 300), dia('b', 900), dia('c', 900)])?.id).toBe('b');
+  });
+
+  it('ignores rows without id or cost and returns null when none is left', () => {
+    expect(jornadaMasCara([dia(undefined, 999), dia('a', undefined)])).toBeNull();
+    expect(jornadaMasCara([])).toBeNull();
+  });
+});
+
+describe('validarMetaSemanal', () => {
+  it('treats an empty field as no goal yet, not as an error', () => {
+    expect(validarMetaSemanal('')).toEqual({ tipo: 'vacia' });
+    expect(validarMetaSemanal('   ')).toEqual({ tipo: 'vacia' });
+  });
+
+  it('accepts positive numbers up to 100000 inclusive', () => {
+    expect(validarMetaSemanal('5000')).toEqual({ tipo: 'valida', valor: 5000 });
+    expect(validarMetaSemanal('0.5')).toEqual({ tipo: 'valida', valor: 0.5 });
+    expect(validarMetaSemanal('100000')).toEqual({ tipo: 'valida', valor: 100000 });
+  });
+
+  it('accepts thousands separators like the calculator does', () => {
+    expect(validarMetaSemanal('1,500')).toEqual({ tipo: 'valida', valor: 1500 });
+  });
+
+  it('rejects zero and negatives', () => {
+    expect(validarMetaSemanal('0')).toEqual({ tipo: 'invalida', motivo: 'noPositiva' });
+    expect(validarMetaSemanal('-5')).toEqual({ tipo: 'invalida', motivo: 'noPositiva' });
+  });
+
+  it('rejects amounts above the maximum', () => {
+    expect(validarMetaSemanal('100001')).toEqual({ tipo: 'invalida', motivo: 'masDelMaximo' });
+  });
+
+  it('rejects text, NaN and Infinity', () => {
+    expect(validarMetaSemanal('abc')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
+    expect(validarMetaSemanal('NaN')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
+    expect(validarMetaSemanal('Infinity')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
   });
 });
