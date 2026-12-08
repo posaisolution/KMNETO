@@ -5,8 +5,6 @@ import { messages } from '@/lib/i18n/messages';
 import { resultadoDe } from '@/lib/periodos';
 import { prisma } from '@/lib/prisma';
 
-export const dynamic = 'force-dynamic';
-
 /** Tope de filas por exportación; el rango ya acota el resultado. */
 const MAX_FILAS = 1000;
 
