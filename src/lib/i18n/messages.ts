@@ -346,6 +346,17 @@ export const messages = {
       canceledUntil: (fecha: string) => `Conservas Pro hasta ${fecha}`,
       canceledNoDate: 'Tu suscripción fue cancelada.',
       backToDashboard: 'Volver a mi panel',
+      password: {
+        title: 'Cambiar contraseña',
+        current: 'Contraseña actual',
+        new: 'Contraseña nueva',
+        confirm: 'Confirma la contraseña nueva',
+        submit: 'Cambiar contraseña',
+        submitting: 'Guardando…',
+        success: 'Contraseña actualizada',
+        wrongCurrent: 'La contraseña actual no es correcta',
+        sameAsCurrent: 'La contraseña nueva debe ser distinta de la actual',
+      },
     },
     errors: {
       activate: 'No pudimos iniciar tu suscripción. Intenta de nuevo en un momento.',

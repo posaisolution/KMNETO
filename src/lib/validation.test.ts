@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { savePeriodoSchema } from './periodo-schema';
-import { emailSchema, loginSchema, passwordSchema, registerSchema } from './validation';
+import { messages } from './i18n/messages';
+import {
+  cambiarContrasenaSchema,
+  emailSchema,
+  loginSchema,
+  passwordSchema,
+  registerSchema,
+} from './validation';
 
 describe('emailSchema', () => {
   it('normalizes surrounding spaces and uppercase', () => {
@@ -82,5 +89,46 @@ describe('savePeriodoSchema', () => {
 
   it('rejects an unknown platform', () => {
     expect(savePeriodoSchema.safeParse({ ...base, plataforma: 'RAPPI' }).success).toBe(false);
+  });
+});
+
+describe('cambiarContrasenaSchema', () => {
+  const ok = {
+    currentPassword: 'vieja-clave-1',
+    newPassword: 'nueva-clave-2',
+    confirmPassword: 'nueva-clave-2',
+  };
+
+  it('accepts a valid change', () => {
+    expect(cambiarContrasenaSchema.safeParse(ok).success).toBe(true);
+  });
+
+  it('requires the current password', () => {
+    expect(cambiarContrasenaSchema.safeParse({ ...ok, currentPassword: '' }).success).toBe(false);
+  });
+
+  it('applies the register strength rules to the new password', () => {
+    const short = cambiarContrasenaSchema.safeParse({
+      ...ok,
+      newPassword: 'corta',
+      confirmPassword: 'corta',
+    });
+    expect(short.success).toBe(false);
+  });
+
+  it('rejects a confirmation that does not match', () => {
+    const parsed = cambiarContrasenaSchema.safeParse({ ...ok, confirmPassword: 'otra-clave-3' });
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues[0]?.message).toBe(messages.auth.errors.passwordsDontMatch);
+  });
+
+  it('rejects a new password equal to the current one', () => {
+    const parsed = cambiarContrasenaSchema.safeParse({
+      currentPassword: 'misma-clave-1',
+      newPassword: 'misma-clave-1',
+      confirmPassword: 'misma-clave-1',
+    });
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues[0]?.message).toBe(messages.plan.cuenta.password.sameAsCurrent);
   });
 });
