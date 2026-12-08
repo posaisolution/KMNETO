@@ -24,7 +24,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 - [x] T1 Prisma model `PerfilCarro` + additive migration + shared validation schema (pure, tested). Route: delegated writer.
 - [x] T2 Server actions to read and save the profile (auth required, filter by userId, validation, tests). Route: delegated writer.
 - [x] T3 `/dashboard/mi-carro` page + form + navigation link. Route: delegated writer.
-- [ ] T4 Pure prefill function (profile + period -> values) with hand-calculated tests. Route: delegated writer.
+- [x] T4 Pure prefill function (profile + period -> values) with hand-calculated tests. Route: delegated writer.
 - [ ] T5 Calculator prefill UI: line "Usando los datos de Mi carro · Editar", invitation, untouched-field rule, profile never mutated. Route: delegated writer.
 - [ ] T6 Full checks (tests, typecheck, lint, build) and evidence below.
 
