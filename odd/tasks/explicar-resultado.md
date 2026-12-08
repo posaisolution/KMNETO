@@ -21,7 +21,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 ## Tasks
 - [x] T1 Pure `explicarResultado` (+ biggest cost, period-aware, null-safe) with hand-calculated tests. Route: delegated writer.
 - [x] T2 Show the explanation under "Ganancia neta" in the calculator results (copy in messages.ts, component tests). Route: delegated writer.
-- [ ] T3 Pure reto evaluation (`<= 0` state, few-jornadas state, highest-cost jornada) with hand-calculated tests. Route: delegated writer.
+- [x] T3 Pure reto evaluation (`<= 0` state, few-jornadas state, highest-cost jornada) with hand-calculated tests. Route: delegated writer.
 - [ ] T4 Métricas Reto semanal UI: explanatory message, link, few-jornadas notice. Route: delegated writer.
 - [ ] T5 Goal validation (positive, max 100000) server and form side, with tests. Route: delegated writer.
 - [ ] T6 Full checks (tests, typecheck, lint, build) and evidence below.
@@ -31,7 +31,8 @@ Strategy: `ask-on-risk`, forecast about 500 authored changed lines: one branch `
 
 ## Evidence
 - T1: RED `npx vitest run src/lib/calc/explicar.test.ts` and `src/lib/i18n/explicar-resultado.test.ts` failed with "Failed to resolve import" (modules absent). GREEN: `npx vitest run src/lib/calc src/lib/i18n` -> 5 files, 52 tests passed. Acceptance example (viajes 10, horas 6, ingreso 2594.30, gasolina 500, renta 2143): costo 2643, neto -48.70, renta 2143/2594.30 = 82.6% -> 83%, minimos 264.30/viaje and 440.50/hora. Commit cd6e267.
-- T2: RED `npx vitest run src/app/calculadora` -> 3 failed | 41 passed (new explanation tests). GREEN after rendering `<p role="status">` inside the net card: 44 passed. Existing selectors `/\$550\.00/` etc. became ambiguous (the figure now also appears in the message) and were anchored to `^...$`; expected values unchanged. Commit: next entry.
+- T2: RED `npx vitest run src/app/calculadora` -> 3 failed | 41 passed (new explanation tests). GREEN after rendering `<p role="status">` inside the net card: 44 passed. Existing selectors `/\$550\.00/` etc. became ambiguous (the figure now also appears in the message) and were anchored to `^...$`; expected values unchanged. Commit 40dae8b.
+- T3: RED `npx vitest run src/lib/metricas.test.ts` -> 10 failed | 13 passed (evaluarReto/jornadaMasCara missing). GREEN: 23 passed. Pure functions live in `src/lib/metricas.ts` (`evaluarReto`, `jornadaMasCara`; `RegistroDia` gained optional `id` and `costoTotal`). Commit: next entry.
 
 ## Next step
-T3.
+T4.
