@@ -103,3 +103,50 @@ export function compararNeto(
   }
   return ((actual - previo) / Math.abs(previo)) * 100;
 }
+
+/** Semanas que dibuja la gráfica: 8 caben legibles en un celular de 375 px. */
+export const SEMANAS_GRAFICA = 8;
+
+export type NetoSemana = {
+  /** Lunes de la semana, a medianoche local. */
+  inicio: Date;
+  /** Suma del neto de las jornadas de la semana (0 si no hubo). */
+  neto: number;
+  jornadas: number;
+};
+
+/**
+ * Neto por semana (lunes a domingo) de las últimas `SEMANAS_GRAFICA` semanas,
+ * de la más antigua a la actual. Las semanas sin jornadas salen en cero.
+ * El neto de cada jornada ya viene del motor de cálculo: aquí solo se suma.
+ */
+export function netoPorSemana(
+  registros: { fecha: Date; neto: number }[],
+  ahora: Date,
+): NetoSemana[] {
+  const diaIso = ahora.getDay() === 0 ? 7 : ahora.getDay();
+  const lunesActual = dia(ahora, 1 - diaIso);
+
+  const semanas: NetoSemana[] = Array.from({ length: SEMANAS_GRAFICA }, (_, i) => ({
+    inicio: dia(lunesActual, -7 * (SEMANAS_GRAFICA - 1 - i)),
+    neto: 0,
+    jornadas: 0,
+  }));
+
+  const desde = semanas[0].inicio.getTime();
+  const hasta = dia(lunesActual, 7).getTime();
+
+  for (const registro of registros) {
+    const t = dia(registro.fecha, 0).getTime();
+    if (t < desde || t >= hasta) {
+      continue;
+    }
+    const semana = semanas.findLast((s) => s.inicio.getTime() <= t);
+    if (semana) {
+      semana.neto += registro.neto;
+      semana.jornadas += 1;
+    }
+  }
+
+  return semanas;
+}
