@@ -18,6 +18,7 @@ const COVER = '/excel/portada.png';
 const MEASURED_SECTIONS = {
   'precio-arriba': 'price-top',
   video: 'video',
+  'compra-segura': 'guarantee',
   'quien-hizo': 'about',
   faq: 'faq',
   cierre: 'bottom',
@@ -105,7 +106,23 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 export default function ExcelPage() {
-  const { hero, priceTop, about, video, problem, learn, included, mobile, steps, audience, price, faq, closing, footer } = t;
+  const {
+    hero,
+    priceTop,
+    about,
+    video,
+    problem,
+    learn,
+    included,
+    mobile,
+    steps,
+    audience,
+    price,
+    guarantee,
+    faq,
+    closing,
+    footer,
+  } = t;
 
   return (
     <div lang="es-MX" className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F1E36]">
@@ -282,7 +299,10 @@ export default function ExcelPage() {
               <p className="mt-5 text-lg leading-relaxed text-slate-200">{mobile.body}</p>
             </div>
             <div className="mx-auto w-full max-w-72 rounded-[2.75rem] border border-white/20 bg-[#0F1E36] p-3 shadow-2xl">
-              <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-20 rounded-full bg-white/25" />
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-3 h-1.5 w-20 rounded-full bg-white/25"
+              />
               <Image
                 src="/excel/celular.png"
                 alt={mobile.imageAlt}
@@ -348,6 +368,47 @@ export default function ExcelPage() {
             <div className="mt-8 rounded-2xl bg-[#F8FAFC] p-5">
               <h3 className="font-bold">{price.guaranteeTitle}</h3>
               <p className="mt-2 leading-relaxed text-[#64748B]">{price.guarantee}</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="compra-segura" className="bg-white px-5 py-14 md:py-20">
+          <div className="mx-auto max-w-4xl">
+            <SectionTitle>{guarantee.title}</SectionTitle>
+            <p className="mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed text-[#64748B]">
+              {guarantee.intro}
+            </p>
+            <div className="mt-10 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
+                <h3 className="text-xl font-bold text-[#1B2E4F]">{guarantee.payment.title}</h3>
+                <p className="mt-3 text-lg leading-snug">{guarantee.payment.body}</p>
+                <p className="mt-3 text-sm text-[#64748B]">{guarantee.payment.note}</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
+                <h3 className="text-xl font-bold text-[#1B2E4F]">{guarantee.delivery.title}</h3>
+                <ol className="mt-4 space-y-4">
+                  {guarantee.delivery.steps.map((step, index) => (
+                    <li key={step} className="flex gap-4">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0EA5A4] text-lg font-bold text-white"
+                      >
+                        {index + 1}
+                      </span>
+                      <p className="leading-snug">{step}</p>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-5 rounded-xl bg-[#FBBF24]/20 p-3 text-sm font-semibold">
+                  {guarantee.delivery.oxxoNote}
+                </p>
+              </div>
+              <div className="rounded-2xl border-2 border-[#0EA5A4] bg-white p-6 shadow-sm md:col-span-2">
+                <h3 className="text-xl font-bold text-[#0F766E]">{guarantee.refund.title}</h3>
+                <p className="mt-3 text-lg leading-relaxed">{guarantee.refund.body}</p>
+                <p className="mt-3 leading-relaxed text-[#64748B]">{guarantee.refund.how}</p>
+                <Contact className="mt-4 text-[#64748B]" lead={guarantee.refund.contactLead} />
+              </div>
             </div>
           </div>
         </section>

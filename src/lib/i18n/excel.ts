@@ -18,7 +18,10 @@ export const excelMessages = {
     note: 'Cifras de un chofer de ejemplo con auto rentado. Tus números dependen de tu ciudad, tu auto y tus horarios.',
     subtitle:
       'En 15 minutos ves cuánto te queda DE VERDAD. Para saber qué app y qué días te dejan más dinero, anota tu día al menos dos semanas.',
-    example: { label: 'Ejemplo, no son tus cifras', badge: 'EJEMPLO · NO SON TUS CIFRAS' },
+    example: {
+      label: 'Ejemplo, no son tus cifras',
+      badge: 'EJEMPLO · NO SON TUS CIFRAS',
+    },
     appPays: { label: 'LA APP TE PAGA', value: '$152/h' },
     realEarnings: { label: 'REALMENTE GANAS', value: '$58/h' },
     terms: 'Pago único · Sin suscripción · Garantía de 7 días',
@@ -40,7 +43,11 @@ export const excelMessages = {
       { concept: 'Gasolina', amount: '−$10,245', share: '26%' },
       { concept: 'Renta del auto', amount: '−$11,200', share: '29%' },
       { concept: 'Celular y fijos', amount: '−$276', share: '1%' },
-      { concept: 'Imprevistos, lavado, comidas', amount: '−$2,535', share: '6%' },
+      {
+        concept: 'Imprevistos, lavado, comidas',
+        amount: '−$2,535',
+        share: '6%',
+      },
     ],
     profit: { concept: 'GANANCIA REAL', amount: '$14,894', share: '38%' },
   },
@@ -124,13 +131,38 @@ export const excelMessages = {
     ],
     factsLabel: 'Datos de tu compra',
     facts: [
-      'El pago se hace en Hotmart.',
+      'Pagas en Hotmart con tarjeta o en efectivo en OXXO.',
       'Es un pago único, sin suscripción.',
       'Tienes 7 días de garantía.',
     ],
     guaranteeTitle: 'Garantía de 7 días',
     guarantee:
       'Prueba la calculadora 7 días. Si en ese tiempo no descubres algo de tu ganancia que no sabías, pide tu reembolso desde Hotmart y te devolvemos el 100%.',
+  },
+  guarantee: {
+    title: 'Compra segura y garantía de 7 días',
+    intro:
+      'El pago y la entrega los gestiona Hotmart, una plataforma internacional de venta de productos digitales. Tú solo pagas, descargas y empiezas.',
+    payment: {
+      title: 'Un solo pago',
+      body: `${EXCEL_PRICE} MXN, una sola vez. Sin suscripción ni cargos después. Puedes pagar con tarjeta o en efectivo en OXXO.`,
+      note: 'Tus datos de pago los maneja Hotmart; nosotros no los vemos.',
+    },
+    delivery: {
+      title: '¿Cómo recibes tu Excel?',
+      steps: [
+        'Pagas en Hotmart con tarjeta, o generas tu ficha y la pagas en una tienda OXXO.',
+        'Cuando Hotmart confirma tu pago, te llega un correo de "Compra aprobada" con tus datos de acceso.',
+        'Entras a Hotmart con ese correo, abres "Mis compras" y descargas los 3 archivos.',
+      ],
+      oxxoNote: 'Con OXXO, el acceso llega cuando se confirma tu pago, no al instante.',
+    },
+    refund: {
+      title: '7 días para pedir tu reembolso',
+      body: 'Prueba la calculadora. Si en 7 días después de tu compra no te sirve, pide tu reembolso desde Hotmart y te devolvemos el 100% de tu dinero.',
+      how: 'Pídelo desde Hotmart antes de que se cumplan los 7 días. Te piden el correo de tu compra y tu código de transacción, que viene en el correo de confirmación.',
+      contactLead: '¿Necesitas ayuda con tu reembolso? Escríbenos a',
+    },
   },
   faq: {
     title: 'Preguntas frecuentes',
@@ -163,6 +195,16 @@ export const excelMessages = {
       {
         question: '¿Es un pago único?',
         answer: 'Sí. Pagas una vez y los archivos son tuyos. No hay suscripción.',
+      },
+      {
+        question: '¿Puedo pagar en efectivo?',
+        answer:
+          'Sí. En Hotmart puedes pagar con tarjeta o generar una ficha para pagar en efectivo en una tienda OXXO. Con OXXO, tu acceso llega cuando se confirma el pago.',
+      },
+      {
+        question: '¿Cómo pido mi reembolso?',
+        answer:
+          'Dentro de los 7 días después de tu compra, lo pides desde Hotmart con el correo y el código de transacción de tu compra. Si tienes dudas, escríbenos.',
       },
       {
         question: '¿Cómo lo recibo?',

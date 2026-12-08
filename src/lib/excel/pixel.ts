@@ -33,7 +33,7 @@ let videoReported = false;
 
 /** Which buy button was clicked. Only this label is sent, never visitor data. */
 export type BuyPlacement = 'hero' | 'price-top' | 'sticky' | 'price-bottom' | 'bottom';
-export type SectionName = 'price-top' | 'video' | 'about' | 'faq' | 'bottom';
+export type SectionName = 'price-top' | 'video' | 'guarantee' | 'about' | 'faq' | 'bottom';
 
 export function pixelId(): string | null {
   // Referenced literally so Next.js can inline it at build time.
