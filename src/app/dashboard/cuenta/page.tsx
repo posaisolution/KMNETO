@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { CambiarContrasenaForm } from '@/components/cuenta/cambiar-contrasena-form';
 import { EliminarCuentaForm } from '@/components/cuenta/eliminar-cuenta-form';
 import { InstallAppButton } from '@/components/install-app-button';
+import { WhatsAppButton } from '@/components/whatsapp-button';
 import { CancelarSuscripcion } from '@/components/pro/cancelar-suscripcion';
 import { auth } from '@/lib/auth';
 import { getPlanUsuario } from '@/lib/billing/acceso-usuario';
@@ -134,6 +135,7 @@ export default async function CuentaPage() {
           <EliminarCuentaForm />
         </section>
       </div>
+      <WhatsAppButton contexto="app" />
     </main>
   );
 }

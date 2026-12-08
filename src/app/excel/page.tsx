@@ -9,6 +9,7 @@ import { ConsentBanner, ConsentSettings } from '@/components/excel/consent';
 import { MetaPixel } from '@/components/excel/meta-pixel';
 import { SectionViews } from '@/components/excel/section-views';
 import { StickyBuyBar } from '@/components/excel/sticky-buy-bar';
+import { WhatsAppButton } from '@/components/whatsapp-button';
 import { excelMessages as t } from '@/lib/i18n/excel';
 
 const HERO_ID = 'excel-hero';
@@ -491,6 +492,7 @@ export default function ExcelPage() {
       </footer>
 
       <StickyBuyBar heroId={HERO_ID}>{t.cta}</StickyBuyBar>
+      <WhatsAppButton contexto="excel" />
     </div>
   );
 }

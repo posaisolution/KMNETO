@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 
 import Home from './page';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 describe('main landing trust block', () => {
   it('lists only the verified facts and links the privacy notice', () => {
@@ -21,5 +24,25 @@ describe('main landing trust block', () => {
       'href',
       '/privacidad',
     );
+  });
+});
+
+describe('main landing WhatsApp button', () => {
+  it('shows the app-wording WhatsApp link when configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '525500000000');
+    render(<Home />);
+
+    const link = screen.getByRole('link', { name: 'Escríbenos por WhatsApp' });
+    expect(link.getAttribute('href')).toContain(
+      encodeURIComponent('Hola, soy usuario de KmNeto y tengo una duda'),
+    );
+  });
+
+  it('hides it when the switch is off', () => {
+    vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '525500000000');
+    vi.stubEnv('NEXT_PUBLIC_WHATSAPP_ENABLED', 'false');
+    render(<Home />);
+
+    expect(screen.queryByRole('link', { name: 'Escríbenos por WhatsApp' })).toBeNull();
   });
 });

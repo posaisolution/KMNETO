@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ExcelCta } from "@/components/excel/excel-cta";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { messages } from "@/lib/i18n/messages";
 
 export default function Home() {
@@ -416,6 +417,8 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      <WhatsAppButton contexto="app" />
 
       <style jsx>{`
         details[open] .summary-chevron {

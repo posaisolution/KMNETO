@@ -28,7 +28,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 ## Tasks
 - [x] T1 Pure helpers (`normalizarNumero`, `whatsappHabilitado`, `enlaceWhatsapp`) with hand-calculated tests. Route: delegated writer.
 - [x] T2 `WhatsAppButton` component + i18n copy + tests (hidden without number, hidden with ENABLED=false, correct href/message per context, target/rel/aria-label, class contract). Route: delegated writer.
-- [ ] T3 Wire into `/`, `/excel` (offset above sticky bar) and `/dashboard/cuenta`; page tests. Route: delegated writer.
+- [x] T3 Wire into `/`, `/excel` (offset above sticky bar) and `/dashboard/cuenta`; page tests. Route: delegated writer.
 - [ ] T4 Full checks (tests, typecheck, lint, build) and evidence below.
 
 ## Delivery
@@ -38,6 +38,8 @@ Strategy `ask-on-risk`, forecast ~250 authored changed lines: one branch, one wo
 - T1 RED: `npx vitest run src/lib/whatsapp.test.ts` -> 1 file failed, no tests (module `./whatsapp` missing). GREEN: 19 passed (19). Rules: digits after stripping space/+/-/./(); first digit 1-9; 11-15 digits (E.164 max); switch hidden on `false`/`0` trimmed, case-insensitive.
 - T1 commit: 4cb04d2.
 - T2 RED: `npx vitest run src/components/whatsapp-button.test.tsx` -> 1 file failed, no tests (component missing). GREEN: 11 passed (11). Copy in `messages.whatsapp`. Offsets: `bottom-[calc(1.5rem+env(safe-area-inset-bottom))]`; excel `6rem` on mobile, 1.5rem from md. `z-40` (sticky bar is `z-50`). Component is server-friendly (no hooks), reads literal `process.env.NEXT_PUBLIC_*`.
+- T2 commit: d9e95c4.
+- T3 RED: page tests for `/`, `/excel`, `/dashboard/cuenta` -> 3 failed | 34 passed (positive cases; link absent). GREEN after wiring: 3 files, 37 passed (37). Landing `/` and cuenta use `contexto="app"`, `/excel` uses `contexto="excel"` (offset above sticky bar).
 
 ## Next step
 Delegate T1-T4 to one writer, then verify independently.

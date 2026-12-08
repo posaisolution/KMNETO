@@ -1,11 +1,14 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 
 import { CHECKOUT_URL } from '@/lib/excel/checkout';
 
 import ExcelPage, { metadata } from './page';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 describe('/excel landing', () => {
   it('shows the main promise and declares the Mexican Spanish locale', () => {
@@ -277,5 +280,23 @@ describe('/excel landing', () => {
       card: 'summary_large_image',
       images: ['/excel/portada.png'],
     });
+  });
+
+  it('shows the WhatsApp button with the Excel message, above the mobile sticky bar', () => {
+    vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '525500000000');
+    render(<ExcelPage />);
+
+    const link = screen.getByRole('link', { name: 'Escríbenos por WhatsApp' });
+    expect(link.getAttribute('href')).toContain(
+      encodeURIComponent('Hola, tengo una duda sobre el Excel de KmNeto'),
+    );
+    expect(link.className).toContain('bottom-[calc(6rem+env(safe-area-inset-bottom))]');
+  });
+
+  it('hides the WhatsApp button when it is not configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '');
+    render(<ExcelPage />);
+
+    expect(screen.queryByRole('link', { name: 'Escríbenos por WhatsApp' })).toBeNull();
   });
 });
