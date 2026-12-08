@@ -31,6 +31,7 @@ function toPeriodoData(data: SavePeriodoInput) {
   return {
     tipo: data.tipo,
     fechaInicio: new Date(data.fechaInicio),
+    plataforma: data.plataforma ?? null,
     viajes: data.viajes,
     horasConectado: data.horasConectado ?? null,
     km: data.km,
