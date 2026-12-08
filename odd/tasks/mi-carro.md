@@ -26,7 +26,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 - [x] T3 `/dashboard/mi-carro` page + form + navigation link. Route: delegated writer.
 - [x] T4 Pure prefill function (profile + period -> values) with hand-calculated tests. Route: delegated writer.
 - [x] T5 Calculator prefill UI: line "Usando los datos de Mi carro · Editar", invitation, untouched-field rule, profile never mutated. Route: delegated writer.
-- [ ] T6 Full checks (tests, typecheck, lint, build) and evidence below.
+- [x] T6 Full checks (tests, typecheck, lint, build) and evidence below.
 
 ## Delivery
 Strategy: `ask-on-risk`, forecast about 600 authored changed lines: one branch `feat/mi-carro` from `origin/main` (which already contains Phase 1, PR #45), one work-unit commit per task. The user opens the PR; the branch is pushed because the user asked to be told when the PR is ready.
