@@ -6,6 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import { ExcelCta } from "@/components/excel/excel-cta";
 import { PlataformaSelector } from "@/components/plataforma-selector";
 import type { PlataformaValor } from "@/lib/plataforma";
+import { prefillDesdePerfil, type PerfilCarro } from "@/lib/perfil-carro";
 import { calcularPeriodo, EntradaPeriodo, ResultadoPeriodo } from "@/lib/calc";
 import { savePeriodoAction, updatePeriodoAction } from "@/lib/actions/periodos";
 import { messages } from "@/lib/i18n/messages";
@@ -104,6 +105,11 @@ type CalculadoraClientProps = {
   canSave?: boolean;
   /** No se pudo leer el plan: no sabemos si es Pro, así que no se ofrece activarlo. */
   planUnavailable?: boolean;
+  /**
+   * Solo con sesión: `perfil` es Mi carro (o null si aún no lo guarda). Sin sesión
+   * queda undefined y la calculadora gratuita no cambia en nada. Nunca se escribe.
+   */
+  miCarro?: { perfil: PerfilCarro | null };
 };
 
 export default function CalculadoraClient({
@@ -118,8 +124,15 @@ export default function CalculadoraClient({
   showHistoryLink = false,
   canSave = false,
   planUnavailable = false,
+  miCarro,
 }: CalculadoraClientProps) {
-  const [values, setValues] = useState<Record<string, string>>(initialValues ?? {});
+  // Mi carro solo prellena una jornada nueva, nunca la edición de una guardada.
+  const perfil = periodoId || initialValues ? null : (miCarro?.perfil ?? null);
+  const mostrarMiCarro = !periodoId && !initialValues && miCarro !== undefined;
+
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    initialValues ?? (perfil ? prefillDesdePerfil(perfil, initialTipo ?? "dia") : {}),
+  );
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [gasMode, setGasMode] = useState<GasMode>(initialGasMode ?? "real");
   const [periodo, setPeriodo] = useState<Periodo>(initialTipo ?? "dia");
@@ -219,8 +232,8 @@ export default function CalculadoraClient({
     setCalculo({ entrada, resultado: calcularPeriodo(entrada) });
   };
 
-  const handleLimpiar = () => {
-    setValues({});
+  const handleLimpiar = (tipo: Periodo = periodo) => {
+    setValues(perfil ? prefillDesdePerfil(perfil, tipo) : {});
     setTouched({});
     setCalculo(null);
   };
@@ -229,7 +242,7 @@ export default function CalculadoraClient({
   const handlePeriodo = (siguiente: Periodo) => {
     if (siguiente === periodo) return;
     setPeriodo(siguiente);
-    handleLimpiar();
+    handleLimpiar(siguiente);
   };
 
   const inputClass = (hasError: boolean) =>
@@ -314,6 +327,30 @@ export default function CalculadoraClient({
             </p>
           </header>
 
+          {mostrarMiCarro ? (
+            perfil ? (
+              <p className="text-center text-sm text-muted">
+                {messages.miCarro.usando} ·{" "}
+                <Link
+                  href="/dashboard/mi-carro"
+                  className="inline-flex min-h-12 items-center font-semibold text-fg underline underline-offset-2"
+                >
+                  {messages.miCarro.editar}
+                </Link>
+              </p>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-4 text-center">
+                <p className="text-sm text-fg">{messages.miCarro.invitacion}</p>
+                <Link
+                  href="/dashboard/mi-carro"
+                  className="mt-2 inline-flex min-h-12 items-center text-sm font-semibold text-gain underline underline-offset-2"
+                >
+                  {messages.miCarro.invitacionCta}
+                </Link>
+              </div>
+            )
+          ) : null}
+
           <form onSubmit={handleCalcular} className="space-y-5">
             <section className="rounded-3xl border border-line bg-surface p-6 shadow-sm">
               <h2 className="mb-5 text-lg font-semibold text-fg">{messages.sections.periodo}</h2>
@@ -392,7 +429,7 @@ export default function CalculadoraClient({
               </button>
               <button
                 type="button"
-                onClick={handleLimpiar}
+                onClick={() => handleLimpiar()}
                 className="rounded-xl border border-line-strong bg-surface px-5 py-4 text-lg font-semibold text-fg transition hover:bg-surface-2"
               >
                 {messages.buttons.limpiar}

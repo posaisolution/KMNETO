@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CalculadoraClient from './calculadora-client';
 import CalculadoraPage from './page';
@@ -6,10 +6,17 @@ import { auth } from '@/lib/auth';
 import { savePeriodoAction } from '@/lib/actions/periodos';
 import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { prisma } from '@/lib/prisma';
+import { getPerfilCarro, savePerfilCarroAction } from '@/lib/actions/perfil-carro';
+import type { PerfilCarro } from '@/lib/perfil-carro';
 
 vi.mock('@/lib/actions/periodos', () => ({
   savePeriodoAction: vi.fn(async () => ({ ok: false, reason: 'auth' })),
   updatePeriodoAction: vi.fn(async () => ({ ok: false, reason: 'auth' })),
+}));
+
+vi.mock('@/lib/actions/perfil-carro', () => ({
+  getPerfilCarro: vi.fn(async () => null),
+  savePerfilCarroAction: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -449,5 +456,143 @@ describe('CalculadoraPage — plataforma', () => {
 
     expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
     log.mockRestore();
+  });
+});
+
+describe('CalculadoraPage — Mi carro', () => {
+  const perfil: PerfilCarro = {
+    esRentado: true,
+    rentaDia: 350,
+    rentaSemana: 2100,
+    rendimientoKmPorLitro: 12,
+    precioLitro: 24.5,
+    celularDia: 20,
+    celularSemana: 120,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('prefills the per-day values and shows the Mi carro line with an edit link', () => {
+    render(<CalculadoraClient miCarro={{ perfil }} />);
+
+    expect(screen.getByLabelText(/renta x d[ií]a/i)).toHaveValue('350');
+    expect(screen.getByLabelText(/celular y recargas/i)).toHaveValue('20');
+    expect(screen.getByText(/usando los datos de mi carro/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /editar/i })).toHaveAttribute(
+      'href',
+      '/dashboard/mi-carro',
+    );
+    expect(screen.queryByText(/registra tu día en 20 segundos/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /estimar/i }));
+    expect(screen.getByLabelText(/rendimiento del auto/i)).toHaveValue('12');
+    expect(screen.getByLabelText(/precio de la gasolina/i)).toHaveValue('24.5');
+  });
+
+  it('switching to a week prefills the weekly amounts, never a derivation of the daily ones', () => {
+    render(<CalculadoraClient miCarro={{ perfil }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /una semana/i }));
+
+    expect(screen.getByLabelText(/renta x semana/i)).toHaveValue('2100');
+    expect(screen.getByLabelText(/celular y recargas/i)).toHaveValue('120');
+
+    fireEvent.click(screen.getByRole('button', { name: /un día/i }));
+    expect(screen.getByLabelText(/renta x d[ií]a/i)).toHaveValue('350');
+  });
+
+  it('leaves the week blank when only the daily amounts were saved', () => {
+    render(
+      <CalculadoraClient
+        miCarro={{ perfil: { ...perfil, rentaSemana: null, celularSemana: null } }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /una semana/i }));
+
+    expect(screen.getByLabelText(/renta x semana/i)).toHaveValue('');
+    expect(screen.getByLabelText(/celular y recargas/i)).toHaveValue('');
+  });
+
+  it('does not prefill rent for an own car', () => {
+    render(<CalculadoraClient miCarro={{ perfil: { ...perfil, esRentado: false } }} />);
+
+    expect(screen.getByLabelText(/renta x d[ií]a/i)).toHaveValue('');
+    expect(screen.getByLabelText(/celular y recargas/i)).toHaveValue('20');
+  });
+
+  it('keeps the prefilled values editable, uses what was edited, and never writes the profile', () => {
+    render(<CalculadoraClient miCarro={{ perfil }} />);
+
+    fillRequiredRealValues();
+    fireEvent.change(screen.getByLabelText(/renta x d[ií]a/i), { target: { value: '400' } });
+    fireEvent.change(screen.getByLabelText(/gasto real en gasolina/i), {
+      target: { value: '350' },
+    });
+    calcular();
+
+    // Ingreso 1,400; costo 350 + 400 (editado) + 20 (celular de Mi carro) = 770; neto 630.
+    expect(screen.getByText(/\$630\.00/)).toBeInTheDocument();
+    expect(savePerfilCarroAction).not.toHaveBeenCalled();
+  });
+
+  it('a field the user edited does not survive a period switch (fresh capture), prefill returns', () => {
+    render(<CalculadoraClient miCarro={{ perfil }} />);
+
+    fireEvent.change(screen.getByLabelText(/renta x d[ií]a/i), { target: { value: '999' } });
+    fireEvent.click(screen.getByRole('button', { name: /una semana/i }));
+
+    expect(screen.getByLabelText(/renta x semana/i)).toHaveValue('2100');
+  });
+
+  it('logged in without a profile: invitation to Mi carro, nothing prefilled', () => {
+    render(<CalculadoraClient miCarro={{ perfil: null }} />);
+
+    expect(screen.getByText(/registra tu día en 20 segundos/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /configurar mi carro/i })).toHaveAttribute(
+      'href',
+      '/dashboard/mi-carro',
+    );
+    expect(screen.queryByText(/usando los datos de mi carro/i)).toBeNull();
+    expect(screen.getByLabelText(/renta x d[ií]a/i)).toHaveValue('');
+  });
+
+  it('anonymous visitors see neither the line nor the invitation', () => {
+    render(<CalculadoraClient />);
+
+    expect(screen.queryByText(/mi carro/i)).toBeNull();
+    expect(screen.queryByText(/20 segundos/i)).toBeNull();
+  });
+
+  it('editing a saved jornada is not prefilled from the profile', () => {
+    render(
+      <CalculadoraClient
+        periodoId="p1"
+        initialValues={{ viajes: '10' }}
+        miCarro={{ perfil }}
+      />,
+    );
+
+    expect(screen.getByLabelText(/renta x d[ií]a/i)).toHaveValue('');
+    expect(screen.queryByText(/usando los datos de mi carro/i)).toBeNull();
+  });
+
+  it('the page loads the profile for a signed-in user only', async () => {
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    vi.mocked(getPerfilCarro).mockResolvedValue(perfil);
+    render(await CalculadoraPage());
+
+    expect(getPerfilCarro).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText(/renta x d[ií]a/i)).toHaveValue('350');
+  });
+
+  it('the page does not read any profile for an anonymous visitor', async () => {
+    authMock.mockResolvedValue(null as never);
+    render(await CalculadoraPage());
+
+    expect(getPerfilCarro).not.toHaveBeenCalled();
+    expect(screen.queryByText(/20 segundos/i)).toBeNull();
   });
 });
