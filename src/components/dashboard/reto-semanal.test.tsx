@@ -73,4 +73,29 @@ describe('RetoSemanal', () => {
     expect(screen.queryByText(mensajeSinMargen)).toBeNull();
     expect(screen.getByText(/aún no hay datos/i)).toBeInTheDocument();
   });
+
+  it.each([
+    ['-5', 'La meta debe ser un número mayor a 0'],
+    ['0', 'La meta debe ser un número mayor a 0'],
+    ['100001', 'La meta no puede pasar de $100,000 a la semana'],
+  ])('shows a clear error and no estimate for a goal of %s', (valor, error) => {
+    render(<RetoSemanal netoPorViaje={25} netoPorHora={50} jornadas={5} jornadaCaraId={null} />);
+    const campo = screen.getByLabelText(/meta semanal/i);
+    fireEvent.change(campo, { target: { value: valor } });
+
+    expect(screen.getByText(error)).toBeInTheDocument();
+    expect(campo).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText('Viajes necesarios')).toBeNull();
+  });
+
+  it('clears the error once the goal is valid again', () => {
+    render(<RetoSemanal netoPorViaje={25} netoPorHora={50} jornadas={5} jornadaCaraId={null} />);
+    const campo = screen.getByLabelText(/meta semanal/i);
+    fireEvent.change(campo, { target: { value: '-5' } });
+    fireEvent.change(campo, { target: { value: '5000' } });
+
+    expect(screen.queryByText(/La meta/)).toBeNull();
+    expect(campo).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Viajes necesarios')).toBeInTheDocument();
+  });
 });

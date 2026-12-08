@@ -554,6 +554,11 @@ export const messages = {
         'Aún no hay datos para estimar: registra jornadas con viajes y horas para calcular tu reto.',
       sinMargen:
         'Con tus números actuales no llegas a la meta: cada viaje te cuesta más de lo que te deja. Primero baja tus costos o sube tu ingreso por viaje.',
+      errores: {
+        noNumero: 'Escribe la meta solo con números',
+        noPositiva: 'La meta debe ser un número mayor a 0',
+        masDelMaximo: (maximo: string) => `La meta no puede pasar de ${maximo} a la semana`,
+      },
       verJornadaCara: 'Ver la jornada donde más gastaste',
       pocasJornadas: 'Estimado con pocas jornadas; mejora conforme registres más',
       base: 'Calculado con',

@@ -266,3 +266,37 @@ export function jornadaMasCara(
 
   return mejor;
 }
+
+/** Tope de la meta semanal en pesos. */
+export const META_SEMANAL_MAXIMA = 100_000;
+
+export type ValidacionMeta =
+  | { tipo: 'vacia' }
+  | { tipo: 'valida'; valor: number }
+  | { tipo: 'invalida'; motivo: 'noNumero' | 'noPositiva' | 'masDelMaximo' };
+
+/**
+ * Valida lo que el chofer escribe como meta semanal: solo números positivos,
+ * hasta META_SEMANAL_MAXIMA. Vacío no es un error: todavía no hay meta.
+ */
+export function validarMetaSemanal(texto: string): ValidacionMeta {
+  const limpio = texto.trim().replace(/,/g, '');
+
+  if (limpio === '') {
+    return { tipo: 'vacia' };
+  }
+
+  const valor = Number(limpio);
+
+  if (!Number.isFinite(valor)) {
+    return { tipo: 'invalida', motivo: 'noNumero' };
+  }
+  if (valor <= 0) {
+    return { tipo: 'invalida', motivo: 'noPositiva' };
+  }
+  if (valor > META_SEMANAL_MAXIMA) {
+    return { tipo: 'invalida', motivo: 'masDelMaximo' };
+  }
+
+  return { tipo: 'valida', valor };
+}

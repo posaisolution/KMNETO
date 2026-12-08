@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { formatearCantidad, formatearMoneda } from '@/lib/calc/format';
 import { messages } from '@/lib/i18n/messages';
-import { evaluarReto } from '@/lib/metricas';
+import { evaluarReto, META_SEMANAL_MAXIMA, validarMetaSemanal } from '@/lib/metricas';
 
 type Props = {
   netoPorViaje: number | null;
@@ -19,7 +19,14 @@ export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas, jornadaCaraId
   const [meta, setMeta] = useState('');
   const copys = messages.metricas.reto;
 
-  const metaNumerica = meta.trim() === '' ? null : Number(meta);
+  const validacion = validarMetaSemanal(meta);
+  const metaNumerica = validacion.tipo === 'valida' ? validacion.valor : null;
+  const error =
+    validacion.tipo === 'invalida'
+      ? validacion.motivo === 'masDelMaximo'
+        ? copys.errores.masDelMaximo(formatearMoneda(META_SEMANAL_MAXIMA, 0))
+        : copys.errores[validacion.motivo]
+      : null;
   const hayPromedios = netoPorViaje !== null || netoPorHora !== null;
 
   const { estado, estimacion, pocasJornadas } = evaluarReto({
@@ -44,13 +51,22 @@ export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas, jornadaCaraId
         id="meta-semanal"
         type="number"
         inputMode="numeric"
-        min={0}
+        min={1}
+        max={META_SEMANAL_MAXIMA}
         step={100}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? 'meta-semanal-error' : undefined}
         value={meta}
         onChange={(event) => setMeta(event.target.value)}
         placeholder={copys.placeholder}
         className="mt-1 w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-base tabular-nums text-fg placeholder:text-dim focus:border-gain focus:outline-none"
       />
+
+      {error ? (
+        <p id="meta-semanal-error" role="alert" className="mt-1.5 text-xs font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
 
       {estado === 'sinDatos' ? (
         <p className="mt-4 rounded-2xl bg-surface-2 p-4 text-sm leading-relaxed text-muted">

@@ -4,6 +4,7 @@ import {
   estimarMeta,
   evaluarReto,
   jornadaMasCara,
+  validarMetaSemanal,
   mejoresDias,
   resumir,
   ultimaSemana,
@@ -246,5 +247,37 @@ describe('jornadaMasCara', () => {
   it('ignores rows without id or cost and returns null when none is left', () => {
     expect(jornadaMasCara([dia(undefined, 999), dia('a', undefined)])).toBeNull();
     expect(jornadaMasCara([])).toBeNull();
+  });
+});
+
+describe('validarMetaSemanal', () => {
+  it('treats an empty field as no goal yet, not as an error', () => {
+    expect(validarMetaSemanal('')).toEqual({ tipo: 'vacia' });
+    expect(validarMetaSemanal('   ')).toEqual({ tipo: 'vacia' });
+  });
+
+  it('accepts positive numbers up to 100000 inclusive', () => {
+    expect(validarMetaSemanal('5000')).toEqual({ tipo: 'valida', valor: 5000 });
+    expect(validarMetaSemanal('0.5')).toEqual({ tipo: 'valida', valor: 0.5 });
+    expect(validarMetaSemanal('100000')).toEqual({ tipo: 'valida', valor: 100000 });
+  });
+
+  it('accepts thousands separators like the calculator does', () => {
+    expect(validarMetaSemanal('1,500')).toEqual({ tipo: 'valida', valor: 1500 });
+  });
+
+  it('rejects zero and negatives', () => {
+    expect(validarMetaSemanal('0')).toEqual({ tipo: 'invalida', motivo: 'noPositiva' });
+    expect(validarMetaSemanal('-5')).toEqual({ tipo: 'invalida', motivo: 'noPositiva' });
+  });
+
+  it('rejects amounts above the maximum', () => {
+    expect(validarMetaSemanal('100001')).toEqual({ tipo: 'invalida', motivo: 'masDelMaximo' });
+  });
+
+  it('rejects text, NaN and Infinity', () => {
+    expect(validarMetaSemanal('abc')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
+    expect(validarMetaSemanal('NaN')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
+    expect(validarMetaSemanal('Infinity')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
   });
 });

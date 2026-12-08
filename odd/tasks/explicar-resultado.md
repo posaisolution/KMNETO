@@ -23,7 +23,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 - [x] T2 Show the explanation under "Ganancia neta" in the calculator results (copy in messages.ts, component tests). Route: delegated writer.
 - [x] T3 Pure reto evaluation (`<= 0` state, few-jornadas state, highest-cost jornada) with hand-calculated tests. Route: delegated writer.
 - [x] T4 Métricas Reto semanal UI: explanatory message, link, few-jornadas notice. Route: delegated writer.
-- [ ] T5 Goal validation (positive, max 100000) server and form side, with tests. Route: delegated writer.
+- [x] T5 Goal validation (positive, max 100000) server and form side, with tests. Route: delegated writer.
 - [ ] T6 Full checks (tests, typecheck, lint, build) and evidence below.
 
 ## Delivery
@@ -33,7 +33,8 @@ Strategy: `ask-on-risk`, forecast about 500 authored changed lines: one branch `
 - T1: RED `npx vitest run src/lib/calc/explicar.test.ts` and `src/lib/i18n/explicar-resultado.test.ts` failed with "Failed to resolve import" (modules absent). GREEN: `npx vitest run src/lib/calc src/lib/i18n` -> 5 files, 52 tests passed. Acceptance example (viajes 10, horas 6, ingreso 2594.30, gasolina 500, renta 2143): costo 2643, neto -48.70, renta 2143/2594.30 = 82.6% -> 83%, minimos 264.30/viaje and 440.50/hora. Commit cd6e267.
 - T2: RED `npx vitest run src/app/calculadora` -> 3 failed | 41 passed (new explanation tests). GREEN after rendering `<p role="status">` inside the net card: 44 passed. Existing selectors `/\$550\.00/` etc. became ambiguous (the figure now also appears in the message) and were anchored to `^...$`; expected values unchanged. Commit 40dae8b.
 - T3: RED `npx vitest run src/lib/metricas.test.ts` -> 10 failed | 13 passed (evaluarReto/jornadaMasCara missing). GREEN: 23 passed. Pure functions live in `src/lib/metricas.ts` (`evaluarReto`, `jornadaMasCara`; `RegistroDia` gained optional `id` and `costoTotal`). Commit 6542f97.
-- T4: RED `npx vitest run src/components/dashboard/reto-semanal.test.tsx src/app/dashboard/metricas` -> 6 failed | 10 passed. GREEN `npx vitest run src/components/dashboard src/app/dashboard/metricas` -> 4 files, 26 passed. The old `sinEstimacion` copy wrongly claimed a negative net when there was simply no data; it now asks for data, and the new `sinMargen` copy covers the <= 0 case. Commit: next entry.
+- T4: RED `npx vitest run src/components/dashboard/reto-semanal.test.tsx src/app/dashboard/metricas` -> 6 failed | 10 passed. GREEN `npx vitest run src/components/dashboard src/app/dashboard/metricas` -> 4 files, 26 passed. The old `sinEstimacion` copy wrongly claimed a negative net when there was simply no data; it now asks for data, and the new `sinMargen` copy covers the <= 0 case. Commit 35537ab.
+- T5: RED `npx vitest run src/lib/metricas.test.ts src/components/dashboard/reto-semanal.test.tsx` -> 9 failed | 31 passed. GREEN `npx vitest run src/lib/metricas.test.ts src/components/dashboard src/app/dashboard/metricas` -> 5 files, 59 passed. The weekly goal is NOT stored anywhere (React state in `RetoSemanal`, never sent to the server), so there is no server action to validate; the pure `validarMetaSemanal` runs in the form, and no schema change was needed. Commit: this commit.
 
 ## Next step
-T5.
+T6.
