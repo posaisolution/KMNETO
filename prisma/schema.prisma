@@ -40,6 +40,7 @@ model User {
 
   periodos    Periodo[]
   resetTokens PasswordResetToken[]
+  perfilCarro PerfilCarro?
 
   @@index([deletedAt])
 }
@@ -130,4 +131,27 @@ model Imprevisto {
   createdAt DateTime @default(now())
 
   @@index([periodoId])
+}
+
+/// "Mi carro": the driver's own saved car data (1:1 with User). Every money field is
+/// stored per day and per week independently; nothing is ever derived from the other.
+model PerfilCarro {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// true = rented car (rent is prefilled), false = own car (no rent prefill)
+  esRentado Boolean @default(true)
+
+  rentaDia    Float?
+  rentaSemana Float?
+
+  rendimientoKmPorLitro Float?
+  precioLitro           Float?
+
+  celularDia    Float?
+  celularSemana Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
