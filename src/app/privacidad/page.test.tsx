@@ -36,4 +36,12 @@ describe('PrivacidadPage', () => {
     expect(screen.getAllByText(/acadevly@gmail\.com/)).toHaveLength(2);
     expect(container.textContent).not.toContain('privacidad@kmneto.app');
   });
+
+  it('tells users they can delete their account and all saved data from Mi cuenta', () => {
+    const { container } = render(<PrivacidadPage />);
+
+    expect(container.textContent).toContain(
+      'Puedes eliminar tu cuenta y todos tus datos guardados desde Mi cuenta.',
+    );
+  });
 });

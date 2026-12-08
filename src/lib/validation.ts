@@ -36,5 +36,20 @@ export const resetPasswordSchema = z.object({
   password: passwordSchema,
 });
 
+export const cambiarContrasenaSchema = z
+  .object({
+    currentPassword: z.string().min(1, authErrors.required),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    path: ['confirmPassword'],
+    message: authErrors.passwordsDontMatch,
+  })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    path: ['newPassword'],
+    message: messages.plan.cuenta.password.sameAsCurrent,
+  });
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

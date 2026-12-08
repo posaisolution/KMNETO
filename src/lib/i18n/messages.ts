@@ -340,12 +340,48 @@ export const messages = {
         fecha
           ? `Conservas Pro hasta ${fecha}. Después pasarás al plan gratis y tus datos se conservan.`
           : 'Pasarás al plan gratis y tus datos se conservan.',
+      cancelLosesTitle: 'Al terminar Pro perderás:',
+      cancelLoses: [
+        'Métricas y comparación de plataformas',
+        'Historial mensual y gráfica',
+        'Exportar a Excel (CSV)',
+      ],
+      cancelKeepsTitle: 'Conservas:',
+      cancelKeeps: ['Tus jornadas guardadas', 'Mi carro'],
       cancelConfirmYes: 'Sí, cancelar',
       cancelConfirmNo: 'No, mantener Pro',
       canceling: 'Cancelando…',
       canceledUntil: (fecha: string) => `Conservas Pro hasta ${fecha}`,
       canceledNoDate: 'Tu suscripción fue cancelada.',
       backToDashboard: 'Volver a mi panel',
+      accountTitle: 'Tu cuenta',
+      emailLabel: 'Correo electrónico',
+      nameLabel: 'Nombre',
+      supportTitle: 'Ayuda',
+      supportLead: '¿Tienes dudas o algún problema? Escríbenos a',
+      supportEmail: 'acadevly@gmail.com',
+      eliminar: {
+        title: 'Eliminar cuenta',
+        body: 'Se borran tu cuenta y todos tus datos guardados: jornadas, imprevistos y Mi carro. Si tienes una suscripción activa, la cancelamos primero. Esto no se puede deshacer.',
+        inputLabel: 'Para confirmar, escribe ELIMINAR',
+        submit: 'Eliminar mi cuenta',
+        submitting: 'Eliminando…',
+        confirmError: 'Escribe ELIMINAR exactamente como aparece para confirmar.',
+        cancelFailed:
+          'No pudimos cancelar tu suscripción, así que no eliminamos tu cuenta. Intenta de nuevo en un momento.',
+        deleteFailed: 'No pudimos eliminar tu cuenta. Intenta de nuevo en un momento.',
+      },
+      password: {
+        title: 'Cambiar contraseña',
+        current: 'Contraseña actual',
+        new: 'Contraseña nueva',
+        confirm: 'Confirma la contraseña nueva',
+        submit: 'Cambiar contraseña',
+        submitting: 'Guardando…',
+        success: 'Contraseña actualizada',
+        wrongCurrent: 'La contraseña actual no es correcta',
+        sameAsCurrent: 'La contraseña nueva debe ser distinta de la actual',
+      },
     },
     errors: {
       activate: 'No pudimos iniciar tu suscripción. Intenta de nuevo en un momento.',
@@ -676,7 +712,7 @@ export const messages = {
       },
       {
         title: 'Cuánto tiempo los conservamos',
-        body: 'Mientras tu cuenta exista. Si pides la eliminación de tu cuenta, borramos tus datos personales y tus cálculos.',
+        body: 'Mientras tu cuenta exista. Si pides la eliminación de tu cuenta, borramos tus datos personales y tus cálculos. Puedes eliminar tu cuenta y todos tus datos guardados desde Mi cuenta.',
       },
       {
         title: 'Tus derechos',

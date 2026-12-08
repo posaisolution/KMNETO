@@ -1,13 +1,8 @@
 'use server';
 
 import { auth } from '@/lib/auth';
-import {
-  cancelarSuscripcion,
-  iniciarSuscripcion,
-  type ActivarDeps,
-} from '@/lib/billing/activar';
-import { env } from '@/lib/env';
-import { mercadoPagoClient } from '@/lib/mercadopago/client';
+import { cancelarSuscripcion, iniciarSuscripcion } from '@/lib/billing/activar';
+import { buildActivarDeps } from '@/lib/billing/activar-runtime';
 import { prisma } from '@/lib/prisma';
 
 export type ActivarProResult =
@@ -18,19 +13,6 @@ export type ActivarProResult =
 export type CancelarProResult =
   | { ok: true }
   | { ok: false; reason: 'auth' | 'notfound' | 'error' };
-
-function buildDeps(): ActivarDeps {
-  return {
-    mp: mercadoPagoClient,
-    trialDays: env.PRO_TRIAL_DAYS,
-    async saveSubscription(userId, data) {
-      await prisma.user.update({ where: { id: userId }, data });
-    },
-    async markCancelRequested(userId, data) {
-      await prisma.user.update({ where: { id: userId }, data });
-    },
-  };
-}
 
 async function loadUser(userId: string) {
   return prisma.user.findFirst({
@@ -48,7 +30,7 @@ export async function activarProAction(): Promise<ActivarProResult> {
     const user = await loadUser(userId);
     if (!user) return { ok: false, reason: 'notfound' };
 
-    const result = await iniciarSuscripcion({ user, deps: buildDeps() });
+    const result = await iniciarSuscripcion({ user, deps: buildActivarDeps() });
     if (result.kind === 'error') return { ok: false, reason: 'error' };
     return { ok: true, ...result };
   } catch (error) {
@@ -68,7 +50,7 @@ export async function cancelarSuscripcionAction(): Promise<CancelarProResult> {
 
     const result = await cancelarSuscripcion({
       user,
-      deps: buildDeps(),
+      deps: buildActivarDeps(),
       now: new Date(),
     });
     return result.kind === 'canceled' ? { ok: true } : { ok: false, reason: 'error' };

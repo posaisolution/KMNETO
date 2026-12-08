@@ -3,12 +3,20 @@ import { render, screen } from '@testing-library/react';
 
 import CuentaPage from './page';
 import { auth } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 import { getPlanUsuario } from '@/lib/billing/acceso-usuario';
 import { sincronizarUsuario } from '@/lib/billing/sincronizar';
 
 vi.mock('@/lib/auth', () => ({ auth: vi.fn() }));
 vi.mock('@/lib/billing/acceso-usuario', () => ({ getPlanUsuario: vi.fn() }));
 vi.mock('@/lib/env', () => ({ env: { PRO_GRACE_DAYS: 3 } }));
+vi.mock('@/lib/prisma', () => ({ prisma: { user: { findFirst: vi.fn() } } }));
+vi.mock('@/components/cuenta/eliminar-cuenta-form', () => ({
+  EliminarCuentaForm: () => <div>DELETE-FORM-STUB</div>,
+}));
+vi.mock('@/components/cuenta/cambiar-contrasena-form', () => ({
+  CambiarContrasenaForm: () => <div>PASSWORD-FORM-STUB</div>,
+}));
 vi.mock('@/components/pro/cancelar-suscripcion', () => ({
   CancelarSuscripcion: ({ paidUntilLabel }: { paidUntilLabel: string | null }) => (
     <button type="button">CANCEL-STUB {paidUntilLabel}</button>
@@ -43,6 +51,51 @@ describe('CuentaPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(auth).mockResolvedValue({ user: { id: 'u1' } } as never);
+    vi.mocked(prisma.user.findFirst).mockResolvedValue({
+      email: 'chofer@ejemplo.com',
+      name: 'Ana',
+    } as never);
+  });
+
+  it('shows the account email and name read from the database for the session user', async () => {
+    vi.mocked(getPlanUsuario).mockResolvedValue(plan());
+    render(await CuentaPage());
+
+    expect(screen.getByText('chofer@ejemplo.com')).toBeInTheDocument();
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(prisma.user.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'u1', deletedAt: null } }),
+    );
+  });
+
+  it('renders the delete account section', async () => {
+    vi.mocked(getPlanUsuario).mockResolvedValue(plan());
+    render(await CuentaPage());
+
+    expect(screen.getByRole('heading', { name: 'Eliminar cuenta' })).toBeInTheDocument();
+    expect(screen.getByText('DELETE-FORM-STUB')).toBeInTheDocument();
+  });
+
+  it('omits the name row when the user has no name', async () => {
+    vi.mocked(prisma.user.findFirst).mockResolvedValue({
+      email: 'chofer@ejemplo.com',
+      name: null,
+    } as never);
+    vi.mocked(getPlanUsuario).mockResolvedValue(plan());
+    render(await CuentaPage());
+
+    expect(screen.queryByText('Nombre')).toBeNull();
+  });
+
+  it('renders the change password form and the support email link', async () => {
+    vi.mocked(getPlanUsuario).mockResolvedValue(plan());
+    render(await CuentaPage());
+
+    expect(screen.getByText('PASSWORD-FORM-STUB')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'acadevly@gmail.com' })).toHaveAttribute(
+      'href',
+      'mailto:acadevly@gmail.com',
+    );
   });
 
   it('redirects to login without a session', async () => {

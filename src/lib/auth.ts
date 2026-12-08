@@ -3,22 +3,14 @@ import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 
 import { authConfig } from './auth.config';
+import { isLocked, nextFailedLoginState } from './login-lockout';
 import { prisma } from './prisma';
 import { loginSchema } from './validation';
 
-const MAX_FAILED_LOGINS = 5;
-const LOCK_MINUTES = 15;
-
 async function registerFailedLogin(userId: string, failedLogins: number): Promise<void> {
-  const attempts = failedLogins + 1;
-  const locked = attempts >= MAX_FAILED_LOGINS;
-
   await prisma.user.update({
     where: { id: userId },
-    data: {
-      failedLogins: locked ? 0 : attempts,
-      lockedUntil: locked ? new Date(Date.now() + LOCK_MINUTES * 60 * 1000) : null,
-    },
+    data: nextFailedLoginState(failedLogins),
   });
 }
 
@@ -46,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+        if (isLocked(user.lockedUntil)) {
           return null;
         }
 
