@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { ExcelCta } from "@/components/excel/excel-cta";
+import { PlataformaSelector } from "@/components/plataforma-selector";
+import type { PlataformaValor } from "@/lib/plataforma";
 import { calcularPeriodo, EntradaPeriodo, ResultadoPeriodo } from "@/lib/calc";
 import { savePeriodoAction, updatePeriodoAction } from "@/lib/actions/periodos";
 import { messages } from "@/lib/i18n/messages";
@@ -92,6 +94,8 @@ type CalculadoraClientProps = {
   initialGasMode?: GasMode;
   initialEntrada?: EntradaPeriodo;
   initialFechaInicio?: string;
+  /** App sugerida o ya guardada de la jornada; opcional. */
+  initialPlataforma?: PlataformaValor | null;
   /** A dónde regresa el enlace "Volver": dashboard con sesión, landing sin ella. */
   backHref?: string;
   /** La liga al historial solo tiene sentido con una sesión iniciada. */
@@ -109,6 +113,7 @@ export default function CalculadoraClient({
   initialGasMode,
   initialEntrada,
   initialFechaInicio,
+  initialPlataforma = null,
   backHref = "/",
   showHistoryLink = false,
   canSave = false,
@@ -118,6 +123,7 @@ export default function CalculadoraClient({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [gasMode, setGasMode] = useState<GasMode>(initialGasMode ?? "real");
   const [periodo, setPeriodo] = useState<Periodo>(initialTipo ?? "dia");
+  const [plataforma, setPlataforma] = useState<PlataformaValor | null>(initialPlataforma);
   const [calculo, setCalculo] = useState<Calculo | null>(() =>
     initialEntrada
       ? { entrada: initialEntrada, resultado: calcularPeriodo(initialEntrada) }
@@ -331,6 +337,8 @@ export default function CalculadoraClient({
                 </button>
               </div>
 
+              <PlataformaSelector value={plataforma} onChange={setPlataforma} />
+
               <div className="space-y-4">{PERIOD_FIELDS.map(renderField)}</div>
             </section>
 
@@ -397,6 +405,7 @@ export default function CalculadoraClient({
               entrada={calculo.entrada}
               resultado={calculo.resultado}
               tipo={periodo}
+              plataforma={plataforma}
               periodoId={periodoId}
               fechaInicio={initialFechaInicio}
               canSave={canSave}
@@ -421,6 +430,7 @@ function ResultadosSection({
   entrada,
   resultado,
   tipo,
+  plataforma,
   periodoId,
   fechaInicio,
   canSave,
@@ -429,6 +439,7 @@ function ResultadosSection({
   entrada: EntradaPeriodo;
   resultado: ResultadoPeriodo;
   tipo: Periodo;
+  plataforma: PlataformaValor | null;
   periodoId?: string;
   fechaInicio?: string;
   canSave: boolean;
@@ -565,6 +576,7 @@ function ResultadosSection({
         <SavePeriodoButton
           entrada={entrada}
           tipo={tipo}
+          plataforma={plataforma}
           periodoId={periodoId}
           fechaInicio={fechaInicio}
         />
@@ -591,11 +603,13 @@ function ActivarProParaGuardar() {
 function SavePeriodoButton({
   entrada,
   tipo,
+  plataforma,
   periodoId,
   fechaInicio,
 }: {
   entrada: EntradaPeriodo;
   tipo: Periodo;
+  plataforma: PlataformaValor | null;
   periodoId?: string;
   fechaInicio?: string;
 }) {
@@ -608,6 +622,7 @@ function SavePeriodoButton({
     startTransition(async () => {
       const payload = {
         tipo,
+        plataforma,
         fechaInicio: fechaInicio ?? new Date().toISOString(),
         viajes: entrada.viajes,
         horasConectado: entrada.horasConectado,

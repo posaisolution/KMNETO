@@ -125,6 +125,17 @@ export const messages = {
     dia: 'Un día',
     semana: 'Una semana',
   },
+  plataforma: {
+    label: '¿Con qué app trabajaste?',
+    hint: 'Opcional. Toca otra vez la app elegida para quitarla.',
+    sin: 'Sin plataforma',
+    nombres: {
+      UBER: 'Uber',
+      DIDI: 'DiDi',
+      INDRIVE: 'inDrive',
+      VARIAS: 'Varias',
+    },
+  },
   labels: {
     viajes: 'Viajes del período',
     horasConectado: 'Horas conectado',

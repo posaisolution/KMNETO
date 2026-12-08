@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { auth } from '@/lib/auth';
 import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { messages } from '@/lib/i18n/messages';
+import { prisma } from '@/lib/prisma';
 
 import CalculadoraClient from './calculadora-client';
 
@@ -22,11 +23,27 @@ async function leerPlan(userId: string) {
   }
 }
 
+// The default app is a convenience: a failed read must never take the calculator down.
+async function leerUltimaPlataforma(userId: string) {
+  try {
+    const ultima = await prisma.periodo.findFirst({
+      where: { userId, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      select: { plataforma: true },
+    });
+    return ultima?.plataforma ?? null;
+  } catch (error) {
+    console.error('CalculadoraPage: could not read the last platform:', error);
+    return null;
+  }
+}
+
 export default async function CalculadoraPage() {
   const session = await auth();
   const userId = session?.user?.id;
   const conSesion = Boolean(userId);
   const plan = userId ? await leerPlan(userId) : null;
+  const plataforma = userId ? await leerUltimaPlataforma(userId) : null;
 
   return (
     <CalculadoraClient
@@ -34,6 +51,7 @@ export default async function CalculadoraPage() {
       showHistoryLink={conSesion}
       canSave={plan?.canSave}
       planUnavailable={plan?.planUnavailable}
+      initialPlataforma={plataforma}
     />
   );
 }
