@@ -551,7 +551,11 @@ export const messages = {
       viajes: 'Viajes necesarios',
       horas: 'Horas necesarias',
       sinEstimacion:
-        'Con tus números actuales no hay forma de estimar: tu neto por viaje o por hora es cero o negativo. Revisa tus gastos antes de ponerte una meta.',
+        'Aún no hay datos para estimar: registra jornadas con viajes y horas para calcular tu reto.',
+      sinMargen:
+        'Con tus números actuales no llegas a la meta: cada viaje te cuesta más de lo que te deja. Primero baja tus costos o sube tu ingreso por viaje.',
+      verJornadaCara: 'Ver la jornada donde más gastaste',
+      pocasJornadas: 'Estimado con pocas jornadas; mejora conforme registres más',
       base: 'Calculado con',
       baseJornada: 'jornada de tus últimos 7 días.',
       baseJornadas: 'jornadas de tus últimos 7 días.',

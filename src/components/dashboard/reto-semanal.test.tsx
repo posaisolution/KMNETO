@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+
+import { RetoSemanal } from './reto-semanal';
+
+const mensajeSinMargen =
+  'Con tus números actuales no llegas a la meta: cada viaje te cuesta más de lo que te deja. ' +
+  'Primero baja tus costos o sube tu ingreso por viaje.';
+const avisoPocas = 'Estimado con pocas jornadas; mejora conforme registres más';
+
+describe('RetoSemanal', () => {
+  it('explains instead of showing a dash when the net per trip is negative', () => {
+    render(
+      <RetoSemanal netoPorViaje={-12} netoPorHora={-30} jornadas={5} jornadaCaraId="abc" />,
+    );
+    fireEvent.change(screen.getByLabelText(/meta semanal/i), { target: { value: '5000' } });
+
+    expect(screen.getByText(mensajeSinMargen)).toBeInTheDocument();
+    expect(screen.queryByText('Viajes necesarios')).toBeNull();
+    expect(screen.queryByText('—', { selector: 'dd' })).toBeNull();
+  });
+
+  it('shows the explanation when only the net per hour is zero', () => {
+    render(<RetoSemanal netoPorViaje={10} netoPorHora={0} jornadas={5} jornadaCaraId={null} />);
+
+    expect(screen.getByText(mensajeSinMargen)).toBeInTheDocument();
+  });
+
+  it('links to the jornada with the highest cost', () => {
+    render(
+      <RetoSemanal netoPorViaje={-12} netoPorHora={null} jornadas={5} jornadaCaraId="abc" />,
+    );
+
+    expect(screen.getByRole('link', { name: /jornada donde más gastaste/i })).toHaveAttribute(
+      'href',
+      '/dashboard/periodos/abc',
+    );
+  });
+
+  it('shows no link when there is no jornada to point to', () => {
+    render(
+      <RetoSemanal netoPorViaje={-12} netoPorHora={null} jornadas={5} jornadaCaraId={null} />,
+    );
+
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('warns about few jornadas below three and not at three', () => {
+    const { rerender } = render(
+      <RetoSemanal netoPorViaje={25} netoPorHora={50} jornadas={2} jornadaCaraId={null} />,
+    );
+    expect(screen.getByText(avisoPocas)).toBeInTheDocument();
+
+    rerender(
+      <RetoSemanal netoPorViaje={25} netoPorHora={50} jornadas={3} jornadaCaraId={null} />,
+    );
+    expect(screen.queryByText(avisoPocas)).toBeNull();
+  });
+
+  it('keeps estimating with positive averages', () => {
+    render(<RetoSemanal netoPorViaje={25} netoPorHora={50} jornadas={5} jornadaCaraId={null} />);
+    fireEvent.change(screen.getByLabelText(/meta semanal/i), { target: { value: '5000' } });
+
+    // 5000 / 25 = 200 viajes; 5000 / 50 = 100 horas
+    expect(screen.getByText('200')).toBeInTheDocument();
+    expect(screen.getByText('100')).toBeInTheDocument();
+    expect(screen.queryByText(mensajeSinMargen)).toBeNull();
+  });
+
+  it('asks for data instead of claiming a negative net when there are no averages', () => {
+    render(<RetoSemanal netoPorViaje={null} netoPorHora={null} jornadas={0} jornadaCaraId={null} />);
+
+    expect(screen.queryByText(mensajeSinMargen)).toBeNull();
+    expect(screen.getByText(/aún no hay datos/i)).toBeInTheDocument();
+  });
+});
