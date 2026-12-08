@@ -79,7 +79,7 @@ describe('CalculadoraPage', () => {
 
     // Gasolina 350 + renta 400 + celular 100 = 850; neto 1,400 - 850 = 550.
     expect(screen.getByText(/ganancia neta/i)).toBeInTheDocument();
-    expect(screen.getByText(/\$550\.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/^\$550\.00$/)).toBeInTheDocument();
   });
 
   it('ofrece el Excel solo después de calcular, en la versión gratuita', () => {
@@ -196,7 +196,7 @@ describe('CalculadoraPage', () => {
     // 180 km / 12 km/l = 15 l * $24/l = $360 de gasolina.
     // Costo 360 + 400 + 100 = 860; neto 1,400 - 860 = 540.
     expect(screen.getByText(/ganancia neta/i)).toBeInTheDocument();
-    expect(screen.getByText(/\$540\.00/i)).toBeInTheDocument();
+    expect(screen.getByText(/^\$540\.00$/)).toBeInTheDocument();
   });
 
   it('limpia los campos y el resultado al cambiar de período', () => {
@@ -534,7 +534,7 @@ describe('CalculadoraPage — Mi carro', () => {
     calcular();
 
     // Ingreso 1,400; costo 350 + 400 (editado) + 20 (celular de Mi carro) = 770; neto 630.
-    expect(screen.getByText(/\$630\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/^\$630\.00$/)).toBeInTheDocument();
     expect(savePerfilCarroAction).not.toHaveBeenCalled();
   });
 
@@ -594,5 +594,72 @@ describe('CalculadoraPage — Mi carro', () => {
 
     expect(getPerfilCarro).not.toHaveBeenCalled();
     expect(screen.queryByText(/20 segundos/i)).toBeNull();
+  });
+});
+
+describe('CalculadoraPage — explicación del resultado', () => {
+  function capturar(valores: Record<string, string>) {
+    for (const [etiqueta, valor] of Object.entries(valores)) {
+      fireEvent.change(screen.getByLabelText(new RegExp(etiqueta, 'i')), {
+        target: { value: valor },
+      });
+    }
+  }
+
+  it('explica una pérdida debajo de la ganancia neta, también en la versión gratuita', () => {
+    render(<CalculadoraClient />);
+
+    // costo = 500 + 2143 = 2643; neto = 2594.30 - 2643 = -48.70
+    // renta = 2143 / 2594.30 = 82.6% -> 83%; mínimos 2643/10 = 264.30 y 2643/6 = 440.50
+    capturar({
+      'viajes del período': '10',
+      'horas conectado': '6',
+      'kilómetros recorridos': '100',
+      'ingreso de la plataforma': '2594.30',
+      'gasto real en gasolina': '500',
+      'renta x d[ií]a': '2143',
+    });
+    calcular();
+
+    const mensaje = screen.getByRole('status');
+    expect(mensaje).toHaveTextContent(
+      'Este día perdiste $48.70. La renta se llevó el 83% de lo que cobraste. ' +
+        'Para salir tablas necesitabas al menos $264.30 por viaje o $440.50 por hora.',
+    );
+    expect(screen.getByText(/ganancia neta/i).parentElement).toContainElement(mensaje);
+  });
+
+  it('usa el texto de semana cuando el período es una semana', () => {
+    render(<CalculadoraClient initialTipo="semana" />);
+
+    capturar({
+      'viajes del período': '10',
+      'kilómetros recorridos': '100',
+      'ingreso de la plataforma': '100',
+      'gasto real en gasolina': '300',
+    });
+    calcular();
+
+    expect(screen.getByRole('status')).toHaveTextContent(/^Esta semana perdiste \$200\.00\./);
+  });
+
+  it('explica una ganancia con el neto por hora', () => {
+    render(<CalculadoraClient />);
+
+    // neto = 1400 - 850 = 550; 550 / 10 horas = 55; renta 400 / 1400 = 28.57% -> 29%
+    fillRequiredRealValues();
+    fillRealCosts();
+    calcular();
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Te quedaron $550.00 limpios: $55.00 por hora. ' +
+        'Tu gasto más grande fue la renta (29% del ingreso).',
+    );
+  });
+
+  it('no muestra ninguna explicación antes de calcular', () => {
+    render(<CalculadoraClient />);
+
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });
