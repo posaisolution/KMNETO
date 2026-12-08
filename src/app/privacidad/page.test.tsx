@@ -37,6 +37,13 @@ describe('PrivacidadPage', () => {
     expect(container.textContent).not.toContain('privacidad@kmneto.app');
   });
 
+  it('discloses that the WhatsApp contact button hands the user off to WhatsApp', () => {
+    render(<PrivacidadPage />);
+
+    expect(screen.getByText(/botón de contacto por WhatsApp/)).toBeDefined();
+    expect(screen.getByText(/KmNeto no guarda esa conversación/)).toBeDefined();
+  });
+
   it('tells users they can delete their account and all saved data from Mi cuenta', () => {
     const { container } = render(<PrivacidadPage />);
 

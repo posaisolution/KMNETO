@@ -704,6 +704,10 @@ export const messages = {
         body: 'Los correos de la aplicación, como la recuperación de contraseña y los avisos sobre tu suscripción, se envían a través de Resend. Para entregarlos, Resend recibe tu dirección de correo y el contenido del mensaje.',
       },
       {
+        title: 'Contacto por WhatsApp',
+        body: 'Si usas el botón de contacto por WhatsApp, saldrás de KmNeto y se abrirá WhatsApp con un mensaje prellenado. WhatsApp, que es de Meta, recibirá tu número de teléfono y lo que escribas, y los trata conforme a su propio aviso de privacidad. KmNeto no guarda esa conversación en su base de datos ni rastrea si tocaste el botón. Si nos escribes, respondemos desde WhatsApp.',
+      },
+      {
         title: 'Píxel de Meta y cookies en la página del Excel',
         body: 'La página de venta de la calculadora en Excel (/excel) usa el píxel de Meta, solo si lo aceptas, para medir y mejorar nuestros anuncios en Facebook e Instagram. Si aceptas, tu navegador carga un programa de Meta que usa cookies (como _fbp y, si llegas desde un anuncio, _fbc) y le avisa a Meta que visitaste esa página y que tocaste el botón de compra. Con ello Meta recibe datos técnicos como tu dirección IP, tu navegador y la dirección de la página, incluidos los parámetros del anuncio. Nosotros no le enviamos tu nombre, correo ni teléfono. Meta puede relacionar esta información con tu cuenta y la trata conforme a su propia política de privacidad. El botón de compra te lleva a Hotmart y conserva los parámetros del enlace con el que llegaste.',
       },
