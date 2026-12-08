@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { getPerfilCarro } from '@/lib/actions/perfil-carro';
 import { auth } from '@/lib/auth';
 import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { messages } from '@/lib/i18n/messages';
@@ -44,6 +45,8 @@ export default async function CalculadoraPage() {
   const conSesion = Boolean(userId);
   const plan = userId ? await leerPlan(userId) : null;
   const plataforma = userId ? await leerUltimaPlataforma(userId) : null;
+  // Mi carro solo existe con sesión; sin ella la calculadora gratuita queda igual.
+  const perfil = userId ? await getPerfilCarro() : null;
 
   return (
     <CalculadoraClient
@@ -52,6 +55,7 @@ export default async function CalculadoraPage() {
       canSave={plan?.canSave}
       planUnavailable={plan?.planUnavailable}
       initialPlataforma={plataforma}
+      miCarro={userId ? { perfil } : undefined}
     />
   );
 }
