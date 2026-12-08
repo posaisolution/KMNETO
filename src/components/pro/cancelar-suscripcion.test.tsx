@@ -20,6 +20,21 @@ describe('CancelarSuscripcion', () => {
     expect(screen.getByRole('alertdialog')).toHaveTextContent(/conservas pro hasta 31 dic 2026/i);
   });
 
+  it('lists what the driver loses and what is kept before confirming', () => {
+    render(<CancelarSuscripcion paidUntilLabel="31 dic 2026" />);
+    fireEvent.click(screen.getByRole('button', { name: /cancelar suscripción/i }));
+
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveTextContent(/perderás/i);
+    expect(dialog).toHaveTextContent(/métricas y comparación de plataformas/i);
+    expect(dialog).toHaveTextContent(/historial mensual y gráfica/i);
+    expect(dialog).toHaveTextContent(/exportar a excel \(csv\)/i);
+    expect(dialog).toHaveTextContent(/conservas/i);
+    expect(dialog).toHaveTextContent(/jornadas guardadas/i);
+    expect(dialog).toHaveTextContent(/mi carro/i);
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+  });
+
   it('keeps Pro when the user declines', async () => {
     render(<CancelarSuscripcion paidUntilLabel="31 dic 2026" />);
     fireEvent.click(screen.getByRole('button', { name: /cancelar suscripción/i }));

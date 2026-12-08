@@ -58,6 +58,22 @@ export function CancelarSuscripcion({ paidUntilLabel }: { paidUntilLabel: string
           <p id="cancelar-cuerpo" className="text-base text-muted">
             {copy.cancelConfirmBody(paidUntilLabel)}
           </p>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-fg">{copy.cancelLosesTitle}</p>
+            <ul className="list-disc space-y-0.5 pl-5 text-sm text-muted">
+              {copy.cancelLoses.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-fg">{copy.cancelKeepsTitle}</p>
+            <ul className="list-disc space-y-0.5 pl-5 text-sm text-muted">
+              {copy.cancelKeeps.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
           <button
             type="button"
             onClick={() => void cancelar()}

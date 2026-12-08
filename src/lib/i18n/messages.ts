@@ -340,6 +340,14 @@ export const messages = {
         fecha
           ? `Conservas Pro hasta ${fecha}. Después pasarás al plan gratis y tus datos se conservan.`
           : 'Pasarás al plan gratis y tus datos se conservan.',
+      cancelLosesTitle: 'Al terminar Pro perderás:',
+      cancelLoses: [
+        'Métricas y comparación de plataformas',
+        'Historial mensual y gráfica',
+        'Exportar a Excel (CSV)',
+      ],
+      cancelKeepsTitle: 'Conservas:',
+      cancelKeeps: ['Tus jornadas guardadas', 'Mi carro'],
       cancelConfirmYes: 'Sí, cancelar',
       cancelConfirmNo: 'No, mantener Pro',
       canceling: 'Cancelando…',
