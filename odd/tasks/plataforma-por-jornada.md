@@ -25,7 +25,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 - [x] T3 Selector in /calculadora and /dashboard/periodos/[id]; default = last used. Route: delegated writer.
 - [x] T4 Platform shown on each historial card ("Sin plataforma" for null). Route: delegated writer.
 - [x] T5 Métricas section "¿Qué app te deja más?" using T2. Route: delegated writer.
-- [ ] T6 Full checks (tests, typecheck, lint, build) and evidence below.
+- [x] T6 Full checks (tests, typecheck, lint, build) and evidence below.
 
 ## Delivery
 Strategy: `ask-on-risk`, forecast about 450-550 authored changed lines: one branch `feat/plataforma-por-jornada` from `origin/main`, one work-unit commit per task. The user opens the PR; the agent pushes the branch only because the user asked to be notified when the PR is ready.
@@ -38,5 +38,7 @@ Production note: the migration must be applied in production (`prisma migrate de
 - T4 (commit 7758a23 "feat(historial): show the platform on each jornada"): RED = 2 failed / 5 passed in dashboard/page.test.tsx (platform label absent). GREEN = 7 passed; `tsc --noEmit` clean.
 - T5 (subject "feat(metricas): add the "¿Qué app te deja más?" comparison"): RED = 3 failed / 5 passed in metricas/page.test.tsx (section absent). GREEN = 8 passed; `tsc --noEmit` clean.
 
+- T5 commit 48a0543. T6 (final checks, from C:/Users/HTIJ/Desktop/KMNeto): full vitest 61 files / 581 tests passed; `npm run typecheck` clean; `npm run lint` clean; `npm run build` OK. No visual browser check was done (layout reasoned from markup at 375px).
+
 ## Next step
-T6.
+Open the PR (user). Apply migration 20261208120000_periodo_plataforma in production with `prisma migrate deploy` before deploying.
