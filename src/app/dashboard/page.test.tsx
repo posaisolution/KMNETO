@@ -89,6 +89,27 @@ describe('DashboardPage history gating', () => {
     expect(screen.queryByRole('link', { name: /activar kmneto pro/i })).toBeNull();
   });
 
+  it('shows the platform of each saved jornada', async () => {
+    accesoMock.mockResolvedValue(acceso(true));
+    findMany.mockResolvedValueOnce([
+      { ...periodo, id: 'p1', plataforma: 'INDRIVE' },
+      { ...periodo, id: 'p2', plataforma: 'VARIAS' },
+    ] as never);
+    render(await DashboardPage());
+
+    expect(screen.getByText('inDrive')).toBeInTheDocument();
+    expect(screen.getByText('Varias')).toBeInTheDocument();
+    expect(screen.queryByText('Sin plataforma')).toBeNull();
+  });
+
+  it('shows "Sin plataforma" for jornadas saved before the platform existed', async () => {
+    accesoMock.mockResolvedValue(acceso(false));
+    findMany.mockResolvedValueOnce([{ ...periodo, plataforma: null }] as never);
+    render(await DashboardPage());
+
+    expect(screen.getByText('Sin plataforma')).toBeInTheDocument();
+  });
+
   it('brand logo stays inside the app (links to /dashboard, never /)', async () => {
     accesoMock.mockResolvedValue(acceso(false));
     render(await DashboardPage());
