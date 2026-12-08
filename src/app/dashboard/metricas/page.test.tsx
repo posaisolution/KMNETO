@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 
 import MetricasPage from './page';
 import { auth } from '@/lib/auth';
@@ -62,5 +62,85 @@ describe('MetricasPage gating', () => {
 
     expect(container.querySelector('a[href="/"]')).toBeNull();
     expect(screen.getByRole('link', { name: 'KmNeto' })).toHaveAttribute('href', '/dashboard');
+  });
+});
+
+function fila(overrides: Record<string, unknown>) {
+  return {
+    id: 'p',
+    tipo: 'dia',
+    fechaInicio: new Date('2026-12-01T12:00:00Z'),
+    plataforma: null,
+    viajes: 10,
+    horasConectado: 8,
+    km: 100,
+    ingresoPlataforma: 900,
+    propinasYEfectivo: null,
+    rentaPeriodo: null,
+    celularRecargasPeriodo: null,
+    gastoRealGasolina: 200,
+    rendimientoKmPorLitro: null,
+    precioLitro: null,
+    otrosGastosPeriodo: null,
+    imprevistosModo: 'reales',
+    imprevistos: [],
+    ...overrides,
+  };
+}
+
+const seccion = () =>
+  screen
+    .getByRole('heading', { name: '¿Qué app te deja más?' })
+    .closest('section') as HTMLElement;
+
+describe('MetricasPage — ¿Qué app te deja más?', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    authMock.mockResolvedValue({ user: { id: 'u1' } } as never);
+    accesoMock.mockResolvedValue(acceso(true));
+  });
+
+  it('compares platforms from summed totals and highlights the best per hour', async () => {
+    // UBER: neto 900 - 200 = 700 in 8 h, 10 trips, 100 km -> $87.50/h, $70.00/trip, $7.00/km
+    // DIDI: neto 600 - 200 = 400 in 8 h, 8 trips, 80 km -> $50.00/h, $50.00/trip, $5.00/km
+    findMany.mockResolvedValueOnce([
+      fila({ id: 'a', plataforma: 'UBER' }),
+      fila({ id: 'b', plataforma: 'DIDI', ingresoPlataforma: 600, viajes: 8, km: 80 }),
+      fila({ id: 'c', plataforma: 'VARIAS', ingresoPlataforma: 5000 }),
+      fila({ id: 'd', plataforma: null, ingresoPlataforma: 5000 }),
+    ] as never);
+    render(await MetricasPage());
+
+    const uber = within(seccion()).getByText('Uber').closest('li') as HTMLElement;
+    const didi = within(seccion()).getByText('DiDi').closest('li') as HTMLElement;
+
+    expect(within(uber).getByText('$87.50')).toBeInTheDocument();
+    expect(within(uber).getByText('$70.00')).toBeInTheDocument();
+    expect(within(uber).getByText('$7.00')).toBeInTheDocument();
+    expect(within(uber).getByText('Mejor por hora')).toBeInTheDocument();
+    expect(within(didi).getAllByText('$50.00')).toHaveLength(2); // per hour and per trip
+    expect(within(didi).getByText('$5.00')).toBeInTheDocument();
+    expect(within(didi).queryByText('Mejor por hora')).toBeNull();
+    expect(within(seccion()).queryByText('Varias')).toBeNull();
+    expect(within(seccion()).getByText(/«Varias» no entra/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['only one platform has data', [fila({ plataforma: 'UBER' }), fila({ plataforma: 'UBER' })]],
+    ['only Varias and no platform', [fila({ plataforma: 'VARIAS' }), fila({ plataforma: null })]],
+  ])('shows the empty message when %s', async (_caso, filas) => {
+    findMany.mockResolvedValueOnce(filas as never);
+    render(await MetricasPage());
+
+    expect(
+      within(seccion()).getByText('Registra jornadas de al menos dos apps para compararlas'),
+    ).toBeInTheDocument();
+    expect(within(seccion()).queryByText('Mejor por hora')).toBeNull();
+  });
+
+  it('does not render the section without saved jornadas', async () => {
+    render(await MetricasPage());
+
+    expect(screen.queryByRole('heading', { name: '¿Qué app te deja más?' })).toBeNull();
   });
 });

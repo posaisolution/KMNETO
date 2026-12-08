@@ -5,6 +5,7 @@ import CalculadoraPage from './page';
 import { auth } from '@/lib/auth';
 import { savePeriodoAction } from '@/lib/actions/periodos';
 import { getAccesoPro } from '@/lib/billing/acceso-usuario';
+import { prisma } from '@/lib/prisma';
 
 vi.mock('@/lib/actions/periodos', () => ({
   savePeriodoAction: vi.fn(async () => ({ ok: false, reason: 'auth' })),
@@ -23,7 +24,12 @@ vi.mock('@/lib/billing/acceso-usuario', () => ({
   getAccesoPro: vi.fn(async () => ({ isPro: false })),
 }));
 
+vi.mock('@/lib/prisma', () => ({
+  prisma: { periodo: { findFirst: vi.fn(async () => null) } },
+}));
+
 const authMock = vi.mocked(auth);
+const findFirstMock = vi.mocked(prisma.periodo.findFirst);
 const accesoMock = vi.mocked(getAccesoPro);
 
 function fillRequiredRealValues() {
@@ -332,5 +338,116 @@ describe('CalculadoraPage — guardar es Pro', () => {
     fireEvent.click(guardar()!);
 
     expect(await screen.findByRole('link', { name })).toHaveAttribute('href', href);
+  });
+});
+
+describe('CalculadoraPage — plataforma', () => {
+  const radio = (name: string) => screen.getByRole('radio', { name });
+
+  it('no obliga a elegir plataforma para calcular', () => {
+    render(<CalculadoraClient />);
+
+    expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
+    fillRequiredRealValues();
+    fillRealCosts();
+    calcular();
+
+    expect(screen.getByText(/ganancia neta/i)).toBeInTheDocument();
+  });
+
+  it('selecciona una app y la quita al tocarla otra vez', () => {
+    render(<CalculadoraClient />);
+
+    fireEvent.click(radio('Uber'));
+    expect(radio('Uber')).toHaveAttribute('aria-checked', 'true');
+
+    fireEvent.click(radio('DiDi'));
+    expect(radio('Uber')).toHaveAttribute('aria-checked', 'false');
+    expect(radio('DiDi')).toHaveAttribute('aria-checked', 'true');
+
+    fireEvent.click(radio('DiDi'));
+    expect(radio('DiDi')).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('conserva la app al cambiar de período', () => {
+    render(<CalculadoraClient initialPlataforma="INDRIVE" />);
+
+    fireEvent.click(screen.getByRole('button', { name: /una semana/i }));
+
+    expect(radio('inDrive')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('con Pro guarda la app elegida', async () => {
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockResolvedValue({ isPro: true } as never);
+    vi.mocked(savePeriodoAction).mockResolvedValue({ ok: true });
+    render(await CalculadoraPage());
+
+    fireEvent.click(radio('Uber'));
+    fillRequiredRealValues();
+    fillRealCosts();
+    calcular();
+    fireEvent.click(screen.getByRole('button', { name: /guardar en mi historial/i }));
+
+    await screen.findByText(/guardado en tu historial/i);
+    expect(savePeriodoAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({ plataforma: 'UBER' }),
+    );
+  });
+
+  it('guarda sin app cuando no se eligió ninguna', async () => {
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockResolvedValue({ isPro: true } as never);
+    findFirstMock.mockResolvedValueOnce(null);
+    vi.mocked(savePeriodoAction).mockResolvedValue({ ok: true });
+    render(await CalculadoraPage());
+
+    fillRequiredRealValues();
+    fillRealCosts();
+    calcular();
+    fireEvent.click(screen.getByRole('button', { name: /guardar en mi historial/i }));
+
+    await screen.findByText(/guardado en tu historial/i);
+    expect(savePeriodoAction).toHaveBeenLastCalledWith(
+      expect.objectContaining({ plataforma: null }),
+    );
+  });
+
+  it('propone la app de la última jornada guardada, filtrando por usuario', async () => {
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockResolvedValue({ isPro: true } as never);
+    findFirstMock.mockResolvedValueOnce({ plataforma: 'INDRIVE' } as never);
+
+    render(await CalculadoraPage());
+
+    expect(radio('inDrive')).toHaveAttribute('aria-checked', 'true');
+    expect(findFirstMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'user-1', deletedAt: null },
+        orderBy: { createdAt: 'desc' },
+      }),
+    );
+  });
+
+  it('sin sesión no consulta la base y no propone ninguna app', async () => {
+    authMock.mockResolvedValue(null as never);
+    findFirstMock.mockClear();
+
+    render(await CalculadoraPage());
+
+    expect(findFirstMock).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
+  });
+
+  it('si la consulta falla, la calculadora sigue sin app propuesta', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    authMock.mockResolvedValue({ user: { id: 'user-1' } } as never);
+    accesoMock.mockResolvedValue({ isPro: true } as never);
+    findFirstMock.mockRejectedValueOnce(new Error('db down'));
+
+    render(await CalculadoraPage());
+
+    expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
+    log.mockRestore();
   });
 });

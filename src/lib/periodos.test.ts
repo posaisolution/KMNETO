@@ -11,6 +11,7 @@ function buildPeriodo(
     userId: 'user_1',
     tipo: 'dia',
     fechaInicio: new Date('2026-03-10T12:00:00.000Z'),
+    plataforma: null,
     viajes: 20,
     horasConectado: 8,
     km: 150,

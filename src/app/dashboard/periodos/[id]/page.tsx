@@ -51,6 +51,7 @@ export default async function EditarPeriodoPage({
       initialGasMode={modoGasolina(entrada)}
       initialEntrada={entrada}
       initialFechaInicio={periodo.fechaInicio.toISOString()}
+      initialPlataforma={periodo.plataforma}
       backHref="/dashboard"
       showHistoryLink
       canSave

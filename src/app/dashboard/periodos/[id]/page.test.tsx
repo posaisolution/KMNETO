@@ -43,4 +43,31 @@ describe('EditarPeriodoPage', () => {
       expect.objectContaining({ where: { id: 'p1', userId: 'u1', deletedAt: null } }),
     );
   });
+
+  it.each(['DIDI', null] as const)('prefills the saved platform (%s)', async (plataforma) => {
+    vi.mocked(getAccesoPro).mockResolvedValue({ isPro: true } as never);
+    vi.mocked(prisma.periodo.findFirst).mockResolvedValueOnce({
+      id: 'p1',
+      tipo: 'dia',
+      fechaInicio: new Date('2026-12-01T12:00:00.000Z'),
+      plataforma,
+      viajes: 10,
+      horasConectado: null,
+      km: 100,
+      ingresoPlataforma: 900,
+      propinasYEfectivo: null,
+      rentaPeriodo: null,
+      celularRecargasPeriodo: null,
+      gastoRealGasolina: 100,
+      rendimientoKmPorLitro: null,
+      precioLitro: null,
+      otrosGastosPeriodo: null,
+      imprevistosModo: 'reales',
+      imprevistos: [],
+    } as never);
+
+    const element = (await load()) as { props: { initialPlataforma?: string | null } };
+
+    expect(element.props.initialPlataforma).toBe(plataforma);
+  });
 });

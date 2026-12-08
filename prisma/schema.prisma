@@ -69,6 +69,14 @@ model PasswordResetToken {
   @@index([userId])
 }
 
+/// App the driver worked on during a jornada ("VARIAS" = more than one)
+enum Plataforma {
+  UBER
+  DIDI
+  INDRIVE
+  VARIAS
+}
+
 model Periodo {
   id     String @id @default(cuid())
   userId String
@@ -78,7 +86,10 @@ model Periodo {
   tipo        String
   fechaInicio DateTime
 
-  viajes        Int
+  /// Optional: older jornadas stay null ("Sin plataforma")
+  plataforma Plataforma?
+
+  viajes       Int
   horasConectado Float?
   km             Float
 

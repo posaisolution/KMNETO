@@ -120,6 +120,11 @@ export default async function DashboardPage() {
                         <p className="mt-0.5 text-sm font-medium text-fg">
                           {formatearFecha(periodo.fechaInicio)}
                         </p>
+                        <p className="mt-0.5 text-xs text-muted">
+                          {periodo.plataforma
+                            ? messages.plataforma.nombres[periodo.plataforma]
+                            : messages.plataforma.sin}
+                        </p>
                       </div>
                       <p
                         className={`text-xl font-extrabold tabular-nums ${

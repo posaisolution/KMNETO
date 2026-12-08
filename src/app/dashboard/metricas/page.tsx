@@ -4,10 +4,12 @@ import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 
 import { ProLock } from '@/components/pro-lock';
+import { CompararPlataformas } from '@/components/dashboard/comparar-plataformas';
 import { RetoSemanal } from '@/components/dashboard/reto-semanal';
 import { auth } from '@/lib/auth';
 import { getAccesoPro } from '@/lib/billing/acceso-usuario';
 import { formatearCantidad, formatearMoneda } from '@/lib/calc/format';
+import { compararPlataformas } from '@/lib/calc/plataformas';
 import { messages } from '@/lib/i18n/messages';
 import { mejoresDias, resumir, ultimaSemana, type RegistroDia } from '@/lib/metricas';
 import { resultadoDe } from '@/lib/periodos';
@@ -60,6 +62,16 @@ export default async function MetricasPage() {
 
   const resumen = resumir(ultimaSemana(registros));
   const dias = mejoresDias(registros);
+  // Same window as the rest of the page; the totals come from the calc engine.
+  const comparacion = compararPlataformas(
+    periodos.map((periodo) => ({
+      plataforma: periodo.plataforma,
+      neto: resultadoDe(periodo).neto,
+      viajes: periodo.viajes,
+      km: periodo.km,
+      horas: periodo.horasConectado,
+    })),
+  );
 
   return (
     <Shell>
@@ -163,6 +175,8 @@ export default async function MetricasPage() {
               ) : null}
             </section>
           )}
+
+          <CompararPlataformas comparacion={comparacion} />
 
           <RetoSemanal
             netoPorViaje={resumen?.netoPorViaje ?? null}

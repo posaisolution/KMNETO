@@ -70,4 +70,17 @@ describe('savePeriodoSchema', () => {
     const parsed = savePeriodoSchema.safeParse({ ...base, tipo: 'mes' });
     expect(parsed.success).toBe(false);
   });
+
+  it.each(['UBER', 'DIDI', 'INDRIVE', 'VARIAS'])('accepts the platform %s', (plataforma) => {
+    expect(savePeriodoSchema.safeParse({ ...base, plataforma }).success).toBe(true);
+  });
+
+  it('treats the platform as optional and clearable', () => {
+    expect(savePeriodoSchema.safeParse({ ...base, plataforma: null }).success).toBe(true);
+    expect(savePeriodoSchema.safeParse(base).success).toBe(true);
+  });
+
+  it('rejects an unknown platform', () => {
+    expect(savePeriodoSchema.safeParse({ ...base, plataforma: 'RAPPI' }).success).toBe(false);
+  });
 });

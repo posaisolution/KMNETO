@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { PLATAFORMAS } from './plataforma';
+
 const numberField = z.number().finite().min(0);
 const optionalNumber = z.number().finite().min(0).optional();
 
@@ -12,6 +14,7 @@ const imprevistoSchema = z.object({
 export const savePeriodoSchema = z.object({
   tipo: z.enum(['dia', 'semana']),
   fechaInicio: z.string().min(1),
+  plataforma: z.enum(PLATAFORMAS).nullish(),
   viajes: numberField,
   horasConectado: optionalNumber,
   km: numberField,
