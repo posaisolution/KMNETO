@@ -21,7 +21,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 
 ## Tasks
 - [x] T1 Schema + migration + validation + save/edit action persist `plataforma` (Pro gate intact). Route: delegated writer.
-- [ ] T2 Pure `compararPlataformas` in `src/lib/calc/` with hand-calculated tests (weighted totals, VARIAS/null excluded, zero divisions, best pick, <2 platforms). Route: delegated writer.
+- [x] T2 Pure `compararPlataformas` in `src/lib/calc/` with hand-calculated tests (weighted totals, VARIAS/null excluded, zero divisions, best pick, <2 platforms). Route: delegated writer.
 - [ ] T3 Selector in /calculadora and /dashboard/periodos/[id]; default = last used. Route: delegated writer.
 - [ ] T4 Platform shown on each historial card ("Sin plataforma" for null). Route: delegated writer.
 - [ ] T5 Métricas section "¿Qué app te deja más?" using T2. Route: delegated writer.
@@ -32,7 +32,8 @@ Strategy: `ask-on-risk`, forecast about 450-550 authored changed lines: one bran
 Production note: the migration must be applied in production (`prisma migrate deploy`) before the deploy that uses it.
 
 ## Evidence
-- T1 (commit: see git log, subject "feat(db): add optional plataforma to periodos"): RED = validation.test.ts + actions/periodos.test.ts, 5 failed / 23 passed (plataforma not accepted/persisted). GREEN = 2 files, 28 passed; `tsc --noEmit` clean. Docker unavailable locally, so migration `20261208120000_periodo_plataforma` was written by hand (CREATE TYPE "Plataforma"; ALTER TABLE "Periodo" ADD COLUMN "plataforma" "Plataforma" nullable) and `prisma generate` run; it was NOT applied to any DB.
+- T1 (commit b34656a "feat(db): add optional plataforma to periodos"): RED = validation.test.ts + actions/periodos.test.ts, 5 failed / 23 passed (plataforma not accepted/persisted). GREEN = 2 files, 28 passed; `tsc --noEmit` clean. Docker unavailable locally, so migration `20261208120000_periodo_plataforma` was written by hand (CREATE TYPE "Plataforma"; ALTER TABLE "Periodo" ADD COLUMN "plataforma" "Plataforma" nullable) and `prisma generate` run; it was NOT applied to any DB.
+- T2 (commit HASH_T2 "feat(calc): compare platforms by net per hour, trip and km"): RED = plataformas.test.ts failed to load (module `./plataformas` missing, "no tests"). GREEN = src/lib/calc 2 files, 26 passed; `tsc --noEmit` clean.
 
 ## Next step
 T1.
