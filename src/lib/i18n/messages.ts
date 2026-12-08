@@ -201,6 +201,45 @@ export const messages = {
     comoSeCalcula: 'Cómo se calcula',
     ayudaDe: 'Qué significa',
   },
+  explicacionResultado: {
+    esteDia: 'Este día',
+    estaSemana: 'Esta semana',
+    // Capitalized subject + verb for a loss; lowercase for a profit.
+    rubros: {
+      gasolina: { sujeto: 'La gasolina', sujetoMin: 'la gasolina', verbo: 'se llevó' },
+      renta: { sujeto: 'La renta', sujetoMin: 'la renta', verbo: 'se llevó' },
+      celularRecargas: {
+        sujeto: 'El celular y las recargas',
+        sujetoMin: 'el celular y las recargas',
+        verbo: 'se llevaron',
+      },
+      imprevistos: {
+        sujeto: 'Los imprevistos',
+        sujetoMin: 'los imprevistos',
+        verbo: 'se llevaron',
+      },
+      otrosGastos: { sujeto: 'Otros gastos', sujetoMin: 'otros gastos', verbo: 'se llevaron' },
+    },
+    perdiste: (cuando: string, monto: string) => `${cuando} perdiste ${monto}.`,
+    seLlevo: (sujeto: string, verbo: string, porcentaje: string) =>
+      `${sujeto} ${verbo} el ${porcentaje} de lo que cobraste.`,
+    minimos: (porViaje: string | null, porHora: string | null) => {
+      if (porViaje && porHora) {
+        return `Para salir tablas necesitabas al menos ${porViaje} por viaje o ${porHora} por hora.`;
+      }
+      if (porViaje) return `Para salir tablas necesitabas al menos ${porViaje} por viaje.`;
+      if (porHora) return `Para salir tablas necesitabas al menos ${porHora} por hora.`;
+      return '';
+    },
+    quedaron: (monto: string, porHora: string | null) =>
+      porHora
+        ? `Te quedaron ${monto} limpios: ${porHora} por hora.`
+        : `Te quedaron ${monto} limpios.`,
+    gastoMasGrande: (sujetoMin: string, porcentaje: string) =>
+      `Tu gasto más grande fue ${sujetoMin} (${porcentaje} del ingreso).`,
+    tablas: (cuando: string) =>
+      `${cuando} quedaste en tablas: lo que cobraste fue justo lo que gastaste.`,
+  },
   explicaciones: {
     netoPorViaje:
       'Lo que te queda limpio de cada viaje, ya descontando gasolina, renta, celular, imprevistos y otros gastos.',
