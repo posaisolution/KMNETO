@@ -29,7 +29,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 - [x] T1 Pure helpers (`normalizarNumero`, `whatsappHabilitado`, `enlaceWhatsapp`) with hand-calculated tests. Route: delegated writer.
 - [x] T2 `WhatsAppButton` component + i18n copy + tests (hidden without number, hidden with ENABLED=false, correct href/message per context, target/rel/aria-label, class contract). Route: delegated writer.
 - [x] T3 Wire into `/`, `/excel` (offset above sticky bar) and `/dashboard/cuenta`; page tests. Route: delegated writer.
-- [ ] T4 Full checks (tests, typecheck, lint, build) and evidence below.
+- [x] T4 Full checks (tests, typecheck, lint, build) and evidence below.
 
 ## Delivery
 Strategy `ask-on-risk`, forecast ~250 authored changed lines: one branch, one work-unit commit per task (conventional commits, NO Co-Authored-By or AI attribution per the user's global rule). The user opens the PR; the branch is pushed because the user asked to be notified when the PR is ready. After merge the user must set the two env vars in Vercel and redeploy.
@@ -40,6 +40,13 @@ Strategy `ask-on-risk`, forecast ~250 authored changed lines: one branch, one wo
 - T2 RED: `npx vitest run src/components/whatsapp-button.test.tsx` -> 1 file failed, no tests (component missing). GREEN: 11 passed (11). Copy in `messages.whatsapp`. Offsets: `bottom-[calc(1.5rem+env(safe-area-inset-bottom))]`; excel `6rem` on mobile, 1.5rem from md. `z-40` (sticky bar is `z-50`). Component is server-friendly (no hooks), reads literal `process.env.NEXT_PUBLIC_*`.
 - T2 commit: d9e95c4.
 - T3 RED: page tests for `/`, `/excel`, `/dashboard/cuenta` -> 3 failed | 34 passed (positive cases; link absent). GREEN after wiring: 3 files, 37 passed (37). Landing `/` and cuenta use `contexto="app"`, `/excel` uses `contexto="excel"` (offset above sticky bar).
+- T3 commit: b87bdc3.
+- T4 (run twice, same result): `npx vitest run --maxWorkers=2 --testTimeout=60000` -> Test Files 81 passed (81), Tests 808 passed (808). `npm run typecheck` (tsc --noEmit) -> exit 0, no output. `npm run lint` (eslint) -> exit 0, no output. `npm run build` -> compiled; routes `/`, `/excel` static, `/dashboard/cuenta` dynamic.
+- Not done: no visual/browser check of the button.
+
+## Env vars to set in Vercel after merge (then redeploy)
+- `NEXT_PUBLIC_WHATSAPP_NUMBER`: `52` + 10 digits, digits only.
+- `NEXT_PUBLIC_WHATSAPP_ENABLED`: optional; `false` or `0` hides the button.
 
 ## Next step
-Delegate T1-T4 to one writer, then verify independently.
+Independent verification, then the user opens the PR and sets the env vars in Vercel.
