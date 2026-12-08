@@ -46,7 +46,9 @@ describe('MetricasPage gating', () => {
     accesoMock.mockResolvedValue(acceso(true));
     render(await MetricasPage());
 
-    expect(findMany).toHaveBeenCalledTimes(1);
+    // Two queries now: the selected range, and the history window that feeds the
+    // weekly chart and the previous-period comparison.
+    expect(findMany).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('link', { name: /activar kmneto pro/i })).toBeNull();
   });
 
@@ -167,5 +169,116 @@ describe('MetricasPage — Reto semanal sin margen', () => {
       '/dashboard/periodos/b',
     );
     expect(findMany.mock.calls[0][0]).toMatchObject({ where: { userId: 'u1' } });
+  });
+});
+
+describe('MetricasPage — historial y exportar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    authMock.mockResolvedValue({ user: { id: 'u1' } } as never);
+    accesoMock.mockResolvedValue(acceso(true));
+  });
+
+  const props = (p?: string) => ({ searchParams: Promise.resolve(p === undefined ? {} : { p }) });
+
+  it('free users see only the lock: no selector, export link or queries', async () => {
+    accesoMock.mockResolvedValue(acceso(false));
+    render(await MetricasPage(props('mes')));
+
+    expect(findMany).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: /exportar a excel/i })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Periodo' })).toBeNull();
+  });
+
+  it('renders the period selector with the default 7d active', async () => {
+    render(await MetricasPage(props()));
+
+    const nav = screen.getByRole('navigation', { name: 'Periodo' });
+    expect(within(nav).getByRole('link', { name: '7 días' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(nav).getByRole('link', { name: 'Este mes' })).toHaveAttribute(
+      'href',
+      '/dashboard/metricas?p=mes',
+    );
+    expect(within(nav).getByRole('link', { name: 'Mes pasado' })).toHaveAttribute(
+      'href',
+      '/dashboard/metricas?p=mes-anterior',
+    );
+    expect(within(nav).getByRole('link', { name: '3 meses' })).toHaveAttribute(
+      'href',
+      '/dashboard/metricas?p=3m',
+    );
+  });
+
+  it('falls back to 7d for an invalid period', async () => {
+    render(await MetricasPage(props('xyz')));
+
+    const nav = screen.getByRole('navigation', { name: 'Periodo' });
+    expect(within(nav).getByRole('link', { name: '7 días' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('marks the selected period and points the export link at it', async () => {
+    render(await MetricasPage(props('3m')));
+
+    const nav = screen.getByRole('navigation', { name: 'Periodo' });
+    expect(within(nav).getByRole('link', { name: '3 meses' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'Exportar a Excel (CSV)' })).toHaveAttribute(
+      'href',
+      '/dashboard/metricas/exportar?p=3m',
+    );
+  });
+
+  it('filters the selected range by userId and bounds the query', async () => {
+    render(await MetricasPage(props('mes-anterior')));
+
+    const wheres = findMany.mock.calls.map(
+      (call) => (call[0] as { where: Record<string, unknown>; take?: number }).where,
+    );
+    expect(wheres.length).toBeGreaterThanOrEqual(1);
+    for (const where of wheres) {
+      expect(where).toMatchObject({ userId: 'u1', tipo: 'dia', deletedAt: null });
+    }
+    expect(wheres[0].fechaInicio).toBeDefined();
+    expect(
+      findMany.mock.calls.every((call) => (call[0] as { take?: number }).take !== 60),
+    ).toBe(true);
+  });
+
+  it('shows the weekly chart and a comparison with the previous period', async () => {
+    const ahora = new Date();
+    const hace = (dias: number) =>
+      new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - dias, 12);
+    // Net per jornada: 900 - 200 = 700 (current) and 400 - 200 = 200 (previous 7 days).
+    const actual = fila({ id: 'a', fechaInicio: hace(1) });
+    const previa = fila({ id: 'b', fechaInicio: hace(8), ingresoPlataforma: 400 });
+    findMany.mockResolvedValueOnce([actual] as never);
+    findMany.mockResolvedValueOnce([actual, previa] as never);
+    render(await MetricasPage(props('7d')));
+
+    expect(screen.getByRole('img', { name: /neto por semana/i })).toBeInTheDocument();
+    // (700 - 200) / 200 = +250 %
+    expect(screen.getByText(/\+250\s?%/)).toBeInTheDocument();
+    expect(screen.getByText(/vs\. los 7 días anteriores/)).toBeInTheDocument();
+  });
+
+  it('hides the comparison when the previous period has no net to compare', async () => {
+    const ahora = new Date();
+    const actual = fila({
+      id: 'a',
+      fechaInicio: new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - 1, 12),
+    });
+    findMany.mockResolvedValueOnce([actual] as never);
+    findMany.mockResolvedValueOnce([actual] as never);
+    render(await MetricasPage(props('7d')));
+
+    expect(screen.queryByText(/vs\. los 7 días anteriores/)).toBeNull();
   });
 });
