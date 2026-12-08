@@ -44,6 +44,12 @@ export default async function DashboardPage() {
           </Link>
           <div className="flex items-center gap-5">
             <Link
+              href="/dashboard/mi-carro"
+              className="flex min-h-12 items-center text-sm font-semibold text-fg underline-offset-2 hover:underline"
+            >
+              {messages.dashboard.miCarroLink}
+            </Link>
+            <Link
               href="/dashboard/cuenta"
               className="flex min-h-12 items-center text-sm font-semibold text-fg underline-offset-2 hover:underline"
             >

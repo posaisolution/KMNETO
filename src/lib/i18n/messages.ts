@@ -421,6 +421,41 @@ export const messages = {
     detailSubtitle: 'Ajusta los datos y guarda los cambios.',
     saveChanges: 'Guardar cambios',
     metricsLink: 'Ver mis métricas',
+    miCarroLink: 'Mi carro',
+  },
+
+  miCarro: {
+    title: 'Mi carro',
+    subtitle:
+      'Guarda los datos de tu carro una vez y la calculadora los pone por ti. Siempre podrás cambiarlos al calcular.',
+    back: 'Volver al historial',
+    tipoLabel: '¿Cómo trabajas con tu carro?',
+    rentado: 'Rento mi carro',
+    propio: 'Es mío',
+    propioHint: 'Si es tuyo, no se llena la renta en la calculadora.',
+    rentaTitle: 'Renta',
+    rentaDia: 'Renta por día',
+    rentaSemana: 'Renta por semana',
+    gasolinaTitle: 'Gasolina',
+    gasolinaHint: 'Se usa cuando estimas la gasolina con rendimiento y precio.',
+    rendimientoKmPorLitro: 'Rendimiento del auto',
+    precioLitro: 'Precio de la gasolina',
+    celularTitle: 'Celular y recargas',
+    celularDia: 'Celular y recargas por día',
+    celularSemana: 'Celular y recargas por semana',
+    independientes:
+      'El monto por día y el de por semana son independientes: no se calcula uno a partir del otro.',
+    optional: 'Opcional',
+    save: 'Guardar mi carro',
+    saving: 'Guardando...',
+    saved: 'Listo, guardamos los datos de tu carro.',
+    invalid: 'Revisa los datos: hay montos fuera de rango.',
+    authError: 'Tu sesión terminó. Entra de nuevo para guardar.',
+    error: 'No se pudo guardar. Inténtalo de nuevo.',
+    usando: 'Usando los datos de Mi carro',
+    editar: 'Editar',
+    invitacion: 'Guarda los datos de tu carro y registra tu día en 20 segundos',
+    invitacionCta: 'Configurar Mi carro',
   },
 
   metricas: {
@@ -507,7 +542,7 @@ export const messages = {
       },
       {
         title: 'Qué datos guardamos',
-        body: 'Solo si creas una cuenta: tu correo electrónico, tu nombre si decides escribirlo y una contraseña cifrada que ni nosotros podemos leer. Además, con KmNeto Pro guardamos los cálculos que decidas guardar: viajes, horas, kilómetros, ingresos y gastos del período. Si tu plan Pro termina, las jornadas ya guardadas se conservan. No pedimos teléfono, dirección, RFC, CURP ni datos de tu vehículo.',
+        body: 'Solo si creas una cuenta: tu correo electrónico, tu nombre si decides escribirlo y una contraseña cifrada que ni nosotros podemos leer. Además, con KmNeto Pro guardamos los cálculos que decidas guardar: viajes, horas, kilómetros, ingresos y gastos del período. Si tu plan Pro termina, las jornadas ya guardadas se conservan. No pedimos teléfono, dirección, RFC, CURP, placas ni datos que identifiquen tu vehículo. Si decides llenar “Mi carro”, guardamos la renta, el rendimiento, el precio de la gasolina y el gasto de celular que captures ahí.',
       },
       {
         title: 'Para qué los usamos',

@@ -117,4 +117,14 @@ describe('DashboardPage history gating', () => {
     const logo = screen.getByRole('link', { name: 'KmNeto' });
     expect(logo).toHaveAttribute('href', '/dashboard');
   });
+
+  it('links to Mi carro from the header', async () => {
+    accesoMock.mockResolvedValue(acceso(false));
+    render(await DashboardPage());
+
+    expect(screen.getByRole('link', { name: 'Mi carro' })).toHaveAttribute(
+      'href',
+      '/dashboard/mi-carro',
+    );
+  });
 });
