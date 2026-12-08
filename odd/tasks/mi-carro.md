@@ -22,7 +22,7 @@ Enabled (source: user global instructions, AGENTS.md). Runner: `npx vitest run -
 
 ## Tasks
 - [x] T1 Prisma model `PerfilCarro` + additive migration + shared validation schema (pure, tested). Route: delegated writer.
-- [ ] T2 Server actions to read and save the profile (auth required, filter by userId, validation, tests). Route: delegated writer.
+- [x] T2 Server actions to read and save the profile (auth required, filter by userId, validation, tests). Route: delegated writer.
 - [ ] T3 `/dashboard/mi-carro` page + form + navigation link. Route: delegated writer.
 - [ ] T4 Pure prefill function (profile + period -> values) with hand-calculated tests. Route: delegated writer.
 - [ ] T5 Calculator prefill UI: line "Usando los datos de Mi carro · Editar", invitation, untouched-field rule, profile never mutated. Route: delegated writer.
@@ -33,8 +33,9 @@ Strategy: `ask-on-risk`, forecast about 600 authored changed lines: one branch `
 Production note: the migration must be applied in production (`prisma migrate deploy`) before the deploy that uses it. The Vercel Preview build fails on this repo without `DATABASE_URL` (known, accepted by the user).
 
 ## Evidence
-- T1: RED = `npx vitest run src/lib/perfil-carro-schema.test.ts` failed (module missing, no tests ran); GREEN = 11/11 passed. Docker unavailable, so migration `20261209120000_perfil_carro` was generated from `prisma migrate diff --from-schema origin/main schema --to-schema prisma/schema.prisma --script` (byte-identical to migration.sql). Commit: T1_HASH.
+- T1: RED = `npx vitest run src/lib/perfil-carro-schema.test.ts` failed (module missing, no tests ran); GREEN = 11/11 passed. Docker unavailable, so migration `20261209120000_perfil_carro` was generated from `prisma migrate diff --from-schema origin/main schema --to-schema prisma/schema.prisma --script` (byte-identical to migration.sql). Commit: 2a2ef4c.
 
+- T2: RED = actions test failed to resolve `./perfil-carro` (no tests ran); then 8/9 with one fixture error (mock returned id/userId although the query uses `select`; fixed the mock, expectation unchanged); GREEN = 9/9. Commit: T2_HASH.
 
 ## Next step
-T2.
+T3.
