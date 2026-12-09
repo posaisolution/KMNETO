@@ -20,7 +20,10 @@ export function formatearMoneda(
   decimales: number = 2
 ): string {
   if (valor === null) return '—';
-  return `$${redondear(valor, decimales).toLocaleString('es-MX', {
+  const redondeado = redondear(valor, decimales);
+  // The sign goes before the symbol (-$48.70) and a rounded zero never shows one.
+  const signo = redondeado < 0 ? '-' : '';
+  return `${signo}$${Math.abs(redondeado).toLocaleString('es-MX', {
     minimumFractionDigits: decimales,
     maximumFractionDigits: decimales,
   })}`;

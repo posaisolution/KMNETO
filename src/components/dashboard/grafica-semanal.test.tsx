@@ -20,7 +20,7 @@ describe('GraficaSemanal', () => {
     const grafica = screen.getByRole('img');
     const etiqueta = grafica.getAttribute('aria-label') ?? '';
     expect(etiqueta).toContain('$1,200');
-    expect(etiqueta).toContain('$-300');
+    expect(etiqueta).toContain('-$300');
     expect(etiqueta).toContain('sin jornadas');
     expect(etiqueta.split(';')).toHaveLength(8);
   });
