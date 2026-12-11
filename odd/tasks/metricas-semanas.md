@@ -39,5 +39,7 @@ Decisions taken during T1:
 
 Known limitation (existing behavior, not changed): with `7d`, the platform comparison and best weekdays use the latest 60 records, not only the 7-day window.
 
+Review: commit 6c8aa96 assessed medium. Native review was granted, then Gentle AI status failed with `operation_timeout`; the user chose to continue without reporting and the review was declined for this candidate only (no receipt).
+
 ## Next step
 None for T1. Push and pull request are the user's decision.
