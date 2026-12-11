@@ -1,7 +1,7 @@
 /**
  * Métricas del historial del chofer.
  *
- * Funciones puras: no tocan Prisma ni la UI. Reciben jornadas ya calculadas
+ * Funciones puras: no tocan Prisma ni la UI. Reciben registros ya calculados
  * (neto incluido) para que el motor de cálculo siga siendo la única fuente
  * de verdad de cada período.
  */
@@ -18,15 +18,24 @@ export type RegistroDia = {
   id?: string;
   /** Costo total de la jornada, tal como lo calculó el motor. */
   costoTotal?: number;
+  /**
+   * true si el registro es de "Una semana": suma en totales y promedios por
+   * viaje y por hora, pero no es una jornada.
+   */
+  esSemana?: boolean;
 };
 
 export type Resumen = {
+  /** Solo registros de un día. */
   jornadas: number;
+  /** Registros semanales incluidos en totales y promedios. */
+  semanas: number;
   neto: number;
   viajes: number;
   km: number;
   /** Suma de horas capturadas; null si ninguna jornada las capturó. */
   horas: number | null;
+  /** Neto de los días entre días; null si no hay ninguno. */
   netoPorJornada: number | null;
   netoPorViaje: number | null;
   /**
@@ -73,8 +82,13 @@ function horasValidas(registro: RegistroDia): number | null {
   return registro.horas !== null && registro.horas > 0 ? registro.horas : null;
 }
 
+/** Solo los registros de un día: una semana no se puede asignar a una fecha. */
+function soloJornadas(registros: RegistroDia[]): RegistroDia[] {
+  return registros.filter((registro) => !registro.esSemana);
+}
+
 /**
- * Jornadas de los últimos 7 días contados desde el registro más reciente.
+ * Registros de los últimos 7 días contados desde el registro más reciente.
  * Se ancla en el último registro (no en hoy) para que el chofer que captura
  * con retraso siga viendo su semana.
  */
@@ -101,7 +115,7 @@ export function resumir(registros: RegistroDia[]): Resumen | null {
   let km = 0;
   let horas = 0;
   let netoConHoras = 0;
-  let jornadasConHoras = 0;
+  let registrosConHoras = 0;
 
   for (const registro of registros) {
     neto += registro.neto;
@@ -112,19 +126,23 @@ export function resumir(registros: RegistroDia[]): Resumen | null {
     if (horasRegistro !== null) {
       horas += horasRegistro;
       netoConHoras += registro.neto;
-      jornadasConHoras += 1;
+      registrosConHoras += 1;
     }
   }
 
+  const jornadas = soloJornadas(registros);
+  const netoJornadas = jornadas.reduce((total, registro) => total + registro.neto, 0);
+
   return {
-    jornadas: registros.length,
+    jornadas: jornadas.length,
+    semanas: registros.length - jornadas.length,
     neto,
     viajes,
     km,
-    horas: jornadasConHoras === 0 ? null : horas,
-    netoPorJornada: neto / registros.length,
+    horas: registrosConHoras === 0 ? null : horas,
+    netoPorJornada: jornadas.length === 0 ? null : netoJornadas / jornadas.length,
     netoPorViaje: viajes === 0 ? null : neto / viajes,
-    netoPorHora: jornadasConHoras === 0 ? null : netoConHoras / horas,
+    netoPorHora: registrosConHoras === 0 ? null : netoConHoras / horas,
   };
 }
 
@@ -137,7 +155,7 @@ export function resumir(registros: RegistroDia[]): Resumen | null {
 export function mejoresDias(registros: RegistroDia[]): DiaSemana[] {
   const acumulado = new Map<number, { neto: number; jornadas: number }>();
 
-  for (const registro of registros) {
+  for (const registro of soloJornadas(registros)) {
     const dia = diaIso(registro.fecha);
     const actual = acumulado.get(dia) ?? { neto: 0, jornadas: 0 };
     acumulado.set(dia, {
@@ -158,6 +176,22 @@ export function mejoresDias(registros: RegistroDia[]): DiaSemana[] {
         b.jornadas - a.jornadas ||
         a.dia - b.dia,
     );
+}
+
+/**
+ * true si algún día está fechado el mismo día que un registro semanal o en los
+ * 6 anteriores: el total podría contarlo dos veces. La fecha de una semana es
+ * la de captura, así que esto solo avisa; no descarta nada.
+ */
+export function haySemanaSolapada(registros: RegistroDia[]): boolean {
+  const dias = soloJornadas(registros).map((registro) => claveDelDia(registro.fecha));
+
+  return registros
+    .filter((registro) => registro.esSemana)
+    .some((semana) => {
+      const fin = claveDelDia(semana.fecha);
+      return dias.some((dia) => fin - dia >= 0 && fin - dia < DIAS_VENTANA);
+    });
 }
 
 /**
@@ -218,13 +252,16 @@ export function evaluarReto({
   netoPorViaje,
   netoPorHora,
   jornadas,
+  semanas = 0,
 }: {
   metaSemanal: number | null;
   netoPorViaje: number | null;
   netoPorHora: number | null;
   jornadas: number;
+  /** Registros semanales en la ventana: con uno ya no son pocos datos. */
+  semanas?: number;
 }): EvaluacionReto {
-  const pocasJornadas = jornadas < JORNADAS_MINIMAS_RETO;
+  const pocasJornadas = semanas === 0 && jornadas < JORNADAS_MINIMAS_RETO;
 
   if (netoPorViaje === null && netoPorHora === null) {
     return { estado: 'sinDatos', estimacion: null, pocasJornadas };
@@ -255,7 +292,7 @@ export function jornadaMasCara(
 ): { id: string; costoTotal: number } | null {
   let mejor: { id: string; costoTotal: number } | null = null;
 
-  for (const registro of registros) {
+  for (const registro of soloJornadas(registros)) {
     if (registro.id === undefined || registro.costoTotal === undefined) {
       continue;
     }

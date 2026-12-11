@@ -21,6 +21,7 @@ import {
 } from '@/lib/historial-metricas';
 import { messages } from '@/lib/i18n/messages';
 import {
+  haySemanaSolapada,
   jornadaMasCara,
   mejoresDias,
   resumir,
@@ -82,12 +83,11 @@ export default async function MetricasPage({ searchParams }: Props = {}) {
     prisma.periodo.findMany({
       where:
         periodo === '7d'
-          ? // Anchored on the latest jornada (see `ultimaSemana`), so a driver
+          ? // Anchored on the latest record (see `ultimaSemana`), so a driver
             // who captures late still sees their week.
-            { userId, tipo: 'dia', deletedAt: null }
+            { userId, deletedAt: null }
           : {
               userId,
-              tipo: 'dia',
               deletedAt: null,
               fechaInicio: { gte: actual.desde, lt: actual.hasta },
             },
@@ -98,7 +98,6 @@ export default async function MetricasPage({ searchParams }: Props = {}) {
     prisma.periodo.findMany({
       where: {
         userId,
-        tipo: 'dia',
         deletedAt: null,
         fechaInicio: { gte: desdeHistorial, lt: hastaHistorial },
       },
@@ -118,6 +117,7 @@ export default async function MetricasPage({ searchParams }: Props = {}) {
       viajes: periodo.viajes,
       km: periodo.km,
       horas: periodo.horasConectado,
+      esSemana: periodo.tipo === 'semana',
     };
   });
 
@@ -127,6 +127,8 @@ export default async function MetricasPage({ searchParams }: Props = {}) {
   const resumenSemana = resumir(ventanaSemana);
   const jornadaCara = jornadaMasCara(ventanaSemana);
   const resumen = periodo === '7d' ? resumenSemana : resumir(registros);
+  // Only the records behind the summary total can be counted twice in it.
+  const posibleDobleConteo = haySemanaSolapada(periodo === '7d' ? ventanaSemana : registros);
 
   const netosHistorial = historial.map((fila) => ({
     fecha: fila.fechaInicio,
@@ -195,6 +197,19 @@ export default async function MetricasPage({ searchParams }: Props = {}) {
                 {formatearMoneda(resumen.neto, 0)}
               </p>
               <p className="text-xs text-dim">{copys.semana.neto}</p>
+              {resumen.semanas > 0 ? (
+                <p className="mt-1 text-xs text-muted">
+                  {copys.semana.semanasIncluidas(resumen.semanas)}
+                </p>
+              ) : null}
+              {posibleDobleConteo ? (
+                <p
+                  role="status"
+                  className="mt-2 rounded-xl bg-danger-soft px-3 py-2 text-xs font-medium leading-relaxed text-fg"
+                >
+                  {copys.semana.posibleDobleConteo}
+                </p>
+              ) : null}
               {variacion === null ? null : (
                 <p className="mt-1 text-xs font-semibold text-fg">
                   {textoVariacion(variacion)} {copys.comparacion.vs[periodo]}
@@ -274,6 +289,7 @@ export default async function MetricasPage({ searchParams }: Props = {}) {
             netoPorViaje={resumenSemana?.netoPorViaje ?? null}
             netoPorHora={resumenSemana?.netoPorHora ?? null}
             jornadas={resumenSemana?.jornadas ?? 0}
+            semanas={resumenSemana?.semanas ?? 0}
             jornadaCaraId={jornadaCara?.id ?? null}
           />
 

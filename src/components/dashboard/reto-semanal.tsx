@@ -11,11 +11,19 @@ type Props = {
   netoPorViaje: number | null;
   netoPorHora: number | null;
   jornadas: number;
+  /** Registros semanales de la misma ventana. */
+  semanas?: number;
   /** Jornada con el costo total más alto de la misma ventana; null si no hay. */
   jornadaCaraId: string | null;
 };
 
-export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas, jornadaCaraId }: Props) {
+export function RetoSemanal({
+  netoPorViaje,
+  netoPorHora,
+  jornadas,
+  semanas = 0,
+  jornadaCaraId,
+}: Props) {
   const [meta, setMeta] = useState('');
   const copys = messages.metricas.reto;
 
@@ -34,6 +42,7 @@ export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas, jornadaCaraId
     netoPorViaje,
     netoPorHora,
     jornadas,
+    semanas,
   });
 
   return (
@@ -115,7 +124,9 @@ export function RetoSemanal({ netoPorViaje, netoPorHora, jornadas, jornadaCaraId
         <div className="mt-4 border-t border-line pt-3">
           <p className="text-[11px] uppercase tracking-wide text-dim">{copys.base}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            {jornadas} {jornadas === 1 ? copys.baseJornada : copys.baseJornadas}
+            {semanas > 0
+              ? copys.baseConSemanas(jornadas, semanas)
+              : `${jornadas} ${jornadas === 1 ? copys.baseJornada : copys.baseJornadas}`}
           </p>
           <p className="mt-1 text-xs tabular-nums text-muted">
             {copys.baseViaje}: {formatearMoneda(netoPorViaje)} · {copys.baseHora}:{' '}

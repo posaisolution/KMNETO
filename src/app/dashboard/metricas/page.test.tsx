@@ -135,7 +135,7 @@ describe('MetricasPage — ¿Qué app te deja más?', () => {
     render(await MetricasPage());
 
     expect(
-      within(seccion()).getByText('Registra jornadas de al menos dos apps para compararlas'),
+      within(seccion()).getByText('Registra ganancias de al menos dos apps para compararlas'),
     ).toBeInTheDocument();
     expect(within(seccion()).queryByText('Mejor por hora')).toBeNull();
   });
@@ -244,7 +244,8 @@ describe('MetricasPage — historial y exportar', () => {
     );
     expect(wheres.length).toBeGreaterThanOrEqual(1);
     for (const where of wheres) {
-      expect(where).toMatchObject({ userId: 'u1', tipo: 'dia', deletedAt: null });
+      expect(where).toMatchObject({ userId: 'u1', deletedAt: null });
+      expect(where).not.toHaveProperty('tipo');
     }
     expect(wheres[0].fechaInicio).toBeDefined();
     expect(
@@ -280,5 +281,128 @@ describe('MetricasPage — historial y exportar', () => {
     render(await MetricasPage(props('7d')));
 
     expect(screen.queryByText(/vs\. los 7 días anteriores/)).toBeNull();
+  });
+});
+
+describe('MetricasPage — registros semanales', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    authMock.mockResolvedValue({ user: { id: 'u1' } } as never);
+    accesoMock.mockResolvedValue(acceso(true));
+  });
+
+  const el = (dia: number) => new Date(2026, 11, dia, 12);
+  // neto 5000 - 1000 = 4000, 50 trips, 40 h, 500 km
+  const semana = (overrides: Record<string, unknown> = {}) =>
+    fila({
+      id: 's',
+      tipo: 'semana',
+      fechaInicio: el(9),
+      ingresoPlataforma: 5000,
+      gastoRealGasolina: 1000,
+      viajes: 50,
+      horasConectado: 40,
+      km: 500,
+      ...overrides,
+    });
+  const dato = (termino: string) =>
+    screen.getByText(termino, { selector: 'dt' }).nextElementSibling?.textContent;
+  const avisoDoble = /puede contar esos días dos veces/;
+  const enlaceCara = () => screen.queryByRole('link', { name: /jornada donde más gastaste/i });
+
+  it.each(['7d', 'mes', 'mes-anterior', '3m'])(
+    'queries days and weeks, scoped to the user and without deleted rows (%s)',
+    async (p) => {
+      render(await MetricasPage({ searchParams: Promise.resolve({ p }) }));
+
+      expect(findMany).toHaveBeenCalledTimes(2);
+      for (const call of findMany.mock.calls) {
+        const { where } = call[0] as { where: Record<string, unknown> };
+        expect(where).toMatchObject({ userId: 'u1', deletedAt: null });
+        expect(where).not.toHaveProperty('tipo');
+      }
+    },
+  );
+
+  it('adds weeks to totals and ratios, keeps jornadas as days only and says so', async () => {
+    findMany.mockResolvedValueOnce([semana(), fila({ id: 'a', fechaInicio: el(11) })] as never);
+    render(await MetricasPage());
+
+    expect(screen.getByText('$4,700')).toBeInTheDocument();
+    expect(dato('Jornadas')).toBe('1');
+    expect(dato('Viajes')).toBe('60');
+    expect(dato('Neto por jornada')).toBe('$700.00');
+    expect(dato('Neto por viaje')).toBe('$78.33');
+    expect(dato('Neto por hora')).toBe('$97.92');
+    expect(screen.getByText('Incluye 1 registro semanal.')).toBeInTheDocument();
+    expect(screen.queryByText(avisoDoble)).toBeNull();
+  });
+
+  it('shows a week on its own without day-based records', async () => {
+    findMany.mockResolvedValueOnce([semana({ gastoRealGasolina: 9000 })] as never);
+    render(await MetricasPage());
+
+    expect(dato('Jornadas')).toBe('0');
+    expect(dato('Neto por jornada')).toBe('—');
+    expect(
+      screen.getByText('Todavía no hay suficientes jornadas para comparar días.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/no llegas a la meta/i)).toBeInTheDocument();
+    expect(enlaceCara()).toBeNull();
+    expect(screen.queryByText(/pocas jornadas/)).toBeNull();
+  });
+
+  it('links to the costliest day, never to a costlier week', async () => {
+    findMany.mockResolvedValueOnce([
+      semana({ gastoRealGasolina: 9000 }),
+      fila({ id: 'a', fechaInicio: el(11), gastoRealGasolina: 1500 }),
+    ] as never);
+    render(await MetricasPage());
+
+    expect(enlaceCara()).toHaveAttribute('href', '/dashboard/periodos/a');
+  });
+
+  it('warns about possible double counting and still shows both records', async () => {
+    findMany.mockResolvedValueOnce([semana(), fila({ id: 'a', fechaInicio: el(3) })] as never);
+    render(await MetricasPage());
+
+    expect(screen.getByText(avisoDoble)).toBeInTheDocument();
+    expect(screen.getByText('$4,700')).toBeInTheDocument();
+  });
+
+  it('does not mention weeks when there are none', async () => {
+    findMany.mockResolvedValueOnce([fila({ id: 'a', fechaInicio: el(1) })] as never);
+    render(await MetricasPage());
+
+    expect(screen.queryByText(/registros? semanal/)).toBeNull();
+    expect(screen.queryByText(avisoDoble)).toBeNull();
+  });
+
+  it('counts weeks in the platform comparison', async () => {
+    findMany.mockResolvedValueOnce([
+      semana({ plataforma: 'UBER' }),
+      fila({ id: 'a', plataforma: 'DIDI', fechaInicio: el(1) }),
+    ] as never);
+    render(await MetricasPage());
+
+    const uber = within(seccion()).getByText('Uber').closest('li') as HTMLElement;
+    expect(within(uber).getByText('$100.00')).toBeInTheDocument();
+  });
+
+  it('counts weeks in the weekly chart and the previous-period comparison', async () => {
+    const ahora = new Date();
+    const hace = (dias: number) =>
+      new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - dias, 12);
+    const actual = semana({ fechaInicio: hace(0) });
+    const previa = fila({ id: 'b', fechaInicio: hace(8), ingresoPlataforma: 2200 });
+    findMany.mockResolvedValueOnce([actual] as never);
+    findMany.mockResolvedValueOnce([actual, previa] as never);
+    render(await MetricasPage());
+
+    expect(screen.getByRole('img', { name: /neto por semana/i })).toHaveAccessibleName(
+      /\$4,000/,
+    );
+    // (4000 - 2000) / 2000 = +100 %
+    expect(screen.getByText(/\+100\s?%/)).toBeInTheDocument();
   });
 });
