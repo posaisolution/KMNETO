@@ -541,29 +541,35 @@ export const messages = {
   metricas: {
     title: 'Tu semana',
     subtitle:
-      'Tus promedios y tus mejores días, calculados con tus jornadas guardadas.',
+      'Tus promedios y tus mejores días, calculados con tus registros guardados.',
     back: 'Volver al historial',
     empty: {
-      title: 'Aún no hay jornadas de un día',
-      body: 'Guarda al menos una jornada de tipo "Un día" para ver tus promedios y tus mejores días. Las semanas guardadas no se reparten por día.',
-      cta: 'Calcular mi día',
+      title: 'Aún no hay registros guardados',
+      body: 'Guarda un día o una semana para ver tus promedios. Los mejores días solo se calculan con registros de "Un día".',
+      cta: 'Calcular mi ganancia',
     },
     semana: {
       title: 'Últimos 7 días',
-      hint: 'Contados desde tu jornada más reciente.',
+      hint: 'Contados desde tu registro más reciente.',
       neto: 'Neto total',
       viajes: 'Viajes',
       km: 'Kilómetros',
       horas: 'Horas conectado',
       jornadas: 'Jornadas',
+      semanasIncluidas: (semanas: number) =>
+        semanas === 1
+          ? 'Incluye 1 registro semanal.'
+          : `Incluye ${semanas} registros semanales.`,
+      posibleDobleConteo:
+        'Ojo: un registro semanal coincide en fechas con días guardados. El total puede contar esos días dos veces.',
     },
     promedios: {
-      title: 'Promedio por jornada',
-      hint: 'Solo jornadas de un día; las semanas quedan fuera para no contar doble.',
+      title: 'Promedios',
+      hint: 'Por viaje y por hora cuentan días y semanas; por jornada, solo días.',
       netoPorJornada: 'Neto por jornada',
       netoPorViaje: 'Neto por viaje',
       netoPorHora: 'Neto por hora',
-      sinHoras: 'Captura horas en tus jornadas para ver este promedio.',
+      sinHoras: 'Captura horas en tus registros para ver este promedio.',
     },
     mejoresDias: {
       title: 'Mejores días',
@@ -574,8 +580,8 @@ export const messages = {
     },
     plataformas: {
       title: '¿Qué app te deja más?',
-      hint: 'Cada app se calcula con la suma de todas sus jornadas de un día.',
-      sinDatos: 'Registra jornadas de al menos dos apps para compararlas',
+      hint: 'Cada app se calcula con la suma de todos sus días y semanas.',
+      sinDatos: 'Registra ganancias de al menos dos apps para compararlas',
       excluyeVarias: 'La opción «Varias» no entra en esta comparación.',
       mejor: 'Mejor por hora',
       porHora: 'Por hora',
@@ -605,6 +611,13 @@ export const messages = {
       base: 'Calculado con',
       baseJornada: 'jornada de tus últimos 7 días.',
       baseJornadas: 'jornadas de tus últimos 7 días.',
+      baseConSemanas: (jornadas: number, semanas: number) => {
+        const textoSemanas =
+          semanas === 1 ? '1 registro semanal' : `${semanas} registros semanales`;
+        const textoJornadas = jornadas === 1 ? '1 jornada' : `${jornadas} jornadas`;
+        const partes = jornadas === 0 ? textoSemanas : `${textoJornadas} y ${textoSemanas}`;
+        return `${partes} de tus últimos 7 días.`;
+      },
       baseViaje: 'Neto por viaje',
       baseHora: 'Neto por hora',
     },
@@ -621,7 +634,7 @@ export const messages = {
         'mes-anterior': 'Mes pasado',
         '3m': 'Últimos 3 meses',
       },
-      hintVentana: 'Con las jornadas de un día del periodo elegido.',
+      hintVentana: 'Con los días y semanas guardados en el periodo elegido.',
     },
     comparacion: {
       vs: {
@@ -639,7 +652,7 @@ export const messages = {
       hint: 'Las últimas 8 semanas, de lunes a domingo.',
       resumen: (semanas: string) => `Neto por semana: ${semanas}.`,
       semana: (inicio: string, neto: string) => `semana del ${inicio}: ${neto}`,
-      sinJornadas: 'sin jornadas',
+      sinJornadas: 'sin registros',
     },
     exportar: {
       boton: 'Exportar a Excel (CSV)',

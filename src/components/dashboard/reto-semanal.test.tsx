@@ -57,6 +57,33 @@ describe('RetoSemanal', () => {
     expect(screen.queryByText(avisoPocas)).toBeNull();
   });
 
+  it('describes the weekly records behind the averages and skips the few-jornadas notice', () => {
+    const { rerender } = render(
+      <RetoSemanal
+        netoPorViaje={25}
+        netoPorHora={50}
+        jornadas={2}
+        semanas={1}
+        jornadaCaraId={null}
+      />,
+    );
+    expect(
+      screen.getByText('2 jornadas y 1 registro semanal de tus últimos 7 días.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(avisoPocas)).toBeNull();
+
+    rerender(
+      <RetoSemanal
+        netoPorViaje={25}
+        netoPorHora={50}
+        jornadas={0}
+        semanas={2}
+        jornadaCaraId={null}
+      />,
+    );
+    expect(screen.getByText('2 registros semanales de tus últimos 7 días.')).toBeInTheDocument();
+  });
+
   it('keeps estimating with positive averages', () => {
     render(<RetoSemanal netoPorViaje={25} netoPorHora={50} jornadas={5} jornadaCaraId={null} />);
     fireEvent.change(screen.getByLabelText(/meta semanal/i), { target: { value: '5000' } });

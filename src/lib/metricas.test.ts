@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   estimarMeta,
   evaluarReto,
+  haySemanaSolapada,
   jornadaMasCara,
   validarMetaSemanal,
   mejoresDias,
@@ -279,5 +280,78 @@ describe('validarMetaSemanal', () => {
     expect(validarMetaSemanal('abc')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
     expect(validarMetaSemanal('NaN')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
     expect(validarMetaSemanal('Infinity')).toEqual({ tipo: 'invalida', motivo: 'noNumero' });
+  });
+});
+
+describe('registros semanales', () => {
+  const dia = (fecha: Date, neto = 700): RegistroDia => ({
+    ...registro(fecha, neto, 10, 100, 8),
+    id: 'dia',
+    costoTotal: 200,
+  });
+  const semana = (fecha: Date, neto = 4000): RegistroDia => ({
+    ...registro(fecha, neto, 50, 500, 40),
+    id: 'semana',
+    costoTotal: 1000,
+    esSemana: true,
+  });
+
+  it('cuentan en totales y promedios, pero no como jornadas ni en el neto por jornada', () => {
+    const resumen = resumir([dia(lunes2Nov), semana(viernes6Nov)])!;
+
+    expect(resumen.jornadas).toBe(1);
+    expect(resumen.semanas).toBe(1);
+    expect(resumen.neto).toBe(4700);
+    expect(resumen.viajes).toBe(60);
+    expect(resumen.km).toBe(600);
+    expect(resumen.horas).toBe(48);
+    expect(resumen.netoPorJornada).toBe(700);
+    expect(resumen.netoPorViaje).toBeCloseTo(78.3333, 4);
+    expect(resumen.netoPorHora).toBeCloseTo(97.9167, 4);
+  });
+
+  it('dejan el neto por jornada en null cuando no hay días', () => {
+    const resumen = resumir([semana(lunes2Nov)])!;
+
+    expect(resumen.jornadas).toBe(0);
+    expect(resumen.netoPorJornada).toBeNull();
+    expect(resumen.netoPorViaje).toBe(80);
+    expect(resumen.netoPorHora).toBe(100);
+  });
+
+  it('no entran en los mejores días', () => {
+    expect(mejoresDias([dia(lunes2Nov), semana(viernes6Nov)])).toEqual([
+      { dia: 1, promedioNeto: 700, jornadas: 1 },
+    ]);
+  });
+
+  it('no son la jornada más cara', () => {
+    expect(jornadaMasCara([dia(lunes2Nov), semana(viernes6Nov)])).toEqual({
+      id: 'dia',
+      costoTotal: 200,
+    });
+    expect(jornadaMasCara([semana(viernes6Nov)])).toBeNull();
+  });
+
+  it.each([
+    ['el mismo día', new Date(2026, 10, 9, 23, 0), true],
+    ['6 días antes', new Date(2026, 10, 3, 1, 0), true],
+    ['7 días antes', new Date(2026, 10, 2, 23, 0), false],
+    ['un día después', new Date(2026, 10, 10, 1, 0), false],
+  ])('detecta posible doble conteo con un día %s', (_caso, fechaDia, esperado) => {
+    expect(haySemanaSolapada([semana(lunes9Nov), dia(fechaDia)])).toBe(esperado);
+  });
+
+  it('no marca doble conteo sin la combinación de semana y día', () => {
+    expect(haySemanaSolapada([semana(lunes9Nov), semana(lunes9Nov)])).toBe(false);
+    expect(haySemanaSolapada([dia(lunes9Nov), dia(lunes9Nov)])).toBe(false);
+    expect(haySemanaSolapada([])).toBe(false);
+  });
+
+  it('quitan el aviso de pocas jornadas del reto', () => {
+    const base = { metaSemanal: null, netoPorViaje: 80, netoPorHora: 100, jornadas: 0 };
+
+    expect(evaluarReto({ ...base, semanas: 1 }).pocasJornadas).toBe(false);
+    expect(evaluarReto({ ...base, semanas: 0 }).pocasJornadas).toBe(true);
   });
 });
