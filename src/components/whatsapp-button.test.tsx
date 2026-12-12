@@ -20,6 +20,19 @@ function enable(extra: Record<string, string> = {}) {
   for (const [k, v] of Object.entries(extra)) vi.stubEnv(k, v);
 }
 
+describe('WhatsAppButton above a sticky bar', () => {
+  it('lifts the button on mobile only when sobreBarra is set', () => {
+    enable();
+    const { rerender } = render(<WhatsAppButton contexto="app" />);
+    expect(screen.getByRole('link', { name: t.ariaLabel }).className).not.toContain('6rem');
+
+    rerender(<WhatsAppButton contexto="app" sobreBarra />);
+    const lifted = screen.getByRole('link', { name: t.ariaLabel }).className;
+    expect(lifted).toContain('bottom-[calc(6rem+env(safe-area-inset-bottom))]');
+    expect(lifted).toContain('md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]');
+  });
+});
+
 describe('WhatsAppButton', () => {
   it('renders nothing without a number', () => {
     vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '');
