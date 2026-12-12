@@ -94,4 +94,25 @@ describe('/excel consent', () => {
     expect(container).toBeEmptyDOMElement();
     expect(document.querySelector(SCRIPT)).toBeNull();
   });
+
+  it.each(['/', '/excel'])('revokes consent when the page unmounts (%s)', (path) => {
+    window.history.replaceState(null, '', path);
+    window.localStorage.setItem(CONSENT_KEY, 'accepted');
+    const { unmount } = render(<MetaPixel />);
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+    unmount();
+
+    const last = window.fbq!.queue!.at(-1) as unknown[];
+    expect(Array.from(last)).toEqual(['consent', 'revoke']);
+  });
+
+  it('ignores a choice saved under the old /excel key and asks again', () => {
+    window.localStorage.setItem('kmneto.excel.consent', 'accepted');
+
+    renderAll();
+
+    expect(screen.getByRole('region', { name: t.title })).toBeInTheDocument();
+    expect(document.querySelector(SCRIPT)).toBeNull();
+  });
 });

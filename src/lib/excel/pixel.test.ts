@@ -194,4 +194,66 @@ describe('Meta pixel', () => {
     ]);
     expect(calls().filter((c) => c[0] === 'init')).toHaveLength(1);
   });
+
+  it.each(['/', '/excel'])('sends PageView and section views on %s', async (path) => {
+    window.history.replaceState(null, '', path);
+    const pixel = await load();
+
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+    pixel.trackSection('faq');
+
+    expect(calls().slice(-2)).toEqual([
+      ['trackSingle', ID, 'PageView'],
+      ['trackSingleCustom', ID, 'SectionView', { section: 'faq' }],
+    ]);
+  });
+
+  it('keeps the query string out of the route check', async () => {
+    window.history.replaceState(null, '', '/?utm_source=facebook');
+    const pixel = await load();
+
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+    expect(calls().at(-1)).toEqual(['trackSingle', ID, 'PageView']);
+  });
+
+  it.each([
+    '/calculadora',
+    '/dashboard',
+    '/login',
+    '/registro',
+    '/recuperar',
+    '/restablecer',
+    '/pro',
+    '/privacidad',
+    '/excel/otra',
+    '/excelx',
+  ])('sends nothing on %s, even when started', async (path) => {
+    window.history.replaceState(null, '', path);
+    const pixel = await load();
+
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+    pixel.trackSection('faq');
+    pixel.trackContact();
+    pixel.trackCheckout('hero');
+
+    expect(calls()).toEqual([]);
+  });
+
+  it('stops sending after client-side navigation from / to another route', async () => {
+    window.history.replaceState(null, '', '/');
+    const pixel = await load();
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+    const sent = calls().length;
+
+    window.history.pushState(null, '', '/calculadora');
+    pixel.trackSection('faq');
+    pixel.trackContact();
+
+    expect(calls()).toHaveLength(sent);
+  });
 });
