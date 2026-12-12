@@ -28,18 +28,24 @@ npm run dev
 
 Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
-## Medición de la página `/excel`
+## Medición de las páginas `/` y `/excel`
 
 | Variable | Obligatoria | Descripción |
 |---|---|---|
 | `NEXT_PUBLIC_META_PIXEL_ID` | No | ID numérico del píxel de Meta. Sin ella (o si no son solo dígitos) no se carga nada ni aparece el aviso de cookies. Es **pública** (se incrusta en el build): cambiarla requiere **Redeploy**. |
 
-El píxel solo se usa en `/excel` y solo si el visitante acepta. Eventos:
+El píxel solo se usa en `/` y `/excel` (lista cerrada en `src/lib/excel/pixel.ts`) y solo si el visitante acepta. La elección se guarda en `localStorage` con la clave versionada `kmneto.consent.v2`; las elecciones guardadas con la clave anterior se ignoran y se vuelve a preguntar. Eventos en `/excel`:
 
 - `PageView`.
 - `InitiateCheckout` con el parámetro `button`: `hero`, `price-top`, `sticky`, `price-bottom` o `bottom`.
 - `SectionView` (personalizado, una vez por sección) con el parámetro `section`: `price-top`, `about`, `faq` o `bottom`.
 - `ContactClick` (personalizado): clic en el correo de contacto.
+
+Eventos en `/`:
+
+- `PageView`.
+- `SectionView` (personalizado, una vez por sección) con el parámetro `section`: `que-es`, `como-funciona`, `preguntas` o `confianza`.
+- `CalculatorClick` (personalizado) con el parámetro `placement`: `hero`, `sticky` o `bottom` (botón principal, barra fija móvil y botón final hacia `/calculadora`).
 
 No se envían datos personales.
 
