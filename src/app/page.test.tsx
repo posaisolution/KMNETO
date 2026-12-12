@@ -40,6 +40,35 @@ describe('main landing sample card', () => {
   });
 });
 
+describe('main landing hero', () => {
+  it('puts the primary button right after the headline, before the subtitle', () => {
+    const { container } = render(<Home />);
+    const hero = container.querySelector('#hero') as HTMLElement;
+    const h1 = hero.querySelector('h1') as HTMLElement;
+    const button = within(hero).getByRole('link', { name: /Calcular mi ganancia/ });
+    const subtitle = within(hero).getByText(/KmNeto suma gasolina/);
+
+    expect(h1.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button.compareDocumentPosition(subtitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button).toHaveAttribute('href', '/calculadora');
+  });
+
+  it('states the conditions under the button using only verified facts', () => {
+    render(<Home />);
+
+    expect(screen.getByText('Gratis y sin registro · Listo en 60 segundos')).toBeInTheDocument();
+  });
+
+  it('keeps the secondary link as plain text so it does not compete', () => {
+    const { container } = render(<Home />);
+    const hero = container.querySelector('#hero') as HTMLElement;
+    const secondary = within(hero).getByRole('link', { name: 'Ver cómo funciona' });
+
+    expect(secondary).toHaveAttribute('href', '#como-funciona');
+    expect(secondary.className).not.toContain('border-line-strong');
+  });
+});
+
 describe('main landing sticky bar', () => {
   it('marks the hero as the element the bar waits for', () => {
     const { container } = render(<Home />);

@@ -161,9 +161,7 @@ export default function Home() {
                 .
               </h1>
 
-              <p className="mt-5 max-w-lg text-lg text-muted">{landing.subheadline}</p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-6 flex flex-col gap-2 sm:items-start">
                 <Link
                   href="/calculadora"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-fg px-7 py-4 text-center font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-lg"
@@ -173,13 +171,19 @@ export default function Home() {
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </Link>
-                <Link
-                  href="#como-funciona"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-7 py-4 text-center font-semibold text-fg transition hover:bg-surface-2"
-                >
-                  {landing.ctaSecondary}
-                </Link>
+                <p className="text-center text-sm font-medium text-muted sm:text-left">
+                  {landing.ctaConditions}
+                </p>
               </div>
+
+              <p className="mt-6 max-w-lg text-lg text-muted">{landing.subheadline}</p>
+
+              <Link
+                href="#como-funciona"
+                className="mt-4 inline-block text-sm font-semibold text-fg underline underline-offset-4 transition hover:text-muted"
+              >
+                {landing.ctaSecondary}
+              </Link>
 
               <div className="mt-10 flex gap-8 border-t border-line pt-6">
                 {landing.stats.map((stat) => (

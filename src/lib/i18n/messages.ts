@@ -25,6 +25,7 @@ export const messages = {
       'KmNeto suma gasolina, renta, imprevistos y gastos del día para mostrarte tu ganancia neta. Sin sorpresas, sin adivinar.',
     ctaPrimary: 'Calcular mi ganancia',
     ctaSecondary: 'Ver cómo funciona',
+    ctaConditions: 'Gratis y sin registro · Listo en 60 segundos',
     stats: [
       { value: '60s', label: 'Tiempo para calcular' },
       { value: '100%', label: 'Gratis' },
