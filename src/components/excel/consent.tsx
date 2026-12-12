@@ -54,7 +54,12 @@ export function ConsentBanner() {
   );
 }
 
-export function ConsentSettings() {
+const CHANGE_TONE = {
+  onDark: 'text-[#5EEAD4]',
+  onLight: 'text-fg',
+} as const;
+
+export function ConsentSettings({ tone = 'onDark' }: { tone?: keyof typeof CHANGE_TONE }) {
   const consent = useConsent();
   const [open, setOpen] = useState(false);
 
@@ -66,7 +71,7 @@ export function ConsentSettings() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="cursor-pointer py-2 text-sm font-semibold text-[#5EEAD4] underline underline-offset-4"
+        className={`cursor-pointer py-2 text-sm font-semibold underline underline-offset-4 ${CHANGE_TONE[tone]}`}
       >
         {t.change}
       </button>

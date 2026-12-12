@@ -1,9 +1,10 @@
 /**
- * Meta Pixel for the /excel sales page only. Nothing here runs unless the
- * visitor accepted, and no event is sent from any other route.
+ * Meta Pixel for the main landing (/) and the /excel sales page only. Nothing
+ * here runs unless the visitor accepted, and no event is sent from any other route.
  */
 const SCRIPT_URL = 'https://connect.facebook.net/en_US/fbevents.js';
-const PIXEL_ROUTE = '/excel';
+// Strict allow-list: never "every route".
+const PIXEL_ROUTES: readonly string[] = ['/', '/excel'];
 
 type Fbq = {
   (...args: unknown[]): void;
@@ -33,7 +34,21 @@ let videoReported = false;
 
 /** Which buy button was clicked. Only this label is sent, never visitor data. */
 export type BuyPlacement = 'hero' | 'price-top' | 'sticky' | 'price-bottom' | 'bottom';
-export type SectionName = 'price-top' | 'video' | 'guarantee' | 'about' | 'faq' | 'bottom';
+export type SectionName =
+  // /excel
+  | 'price-top'
+  | 'video'
+  | 'guarantee'
+  | 'about'
+  | 'faq'
+  | 'bottom'
+  // main landing (/)
+  | 'que-es'
+  | 'como-funciona'
+  | 'preguntas'
+  | 'confianza';
+/** Which calculator button was clicked on the main landing. Only this label is sent. */
+export type CalculatorPlacement = 'hero' | 'sticky' | 'bottom';
 
 export function pixelId(): string | null {
   // Referenced literally so Next.js can inline it at build time.
@@ -42,7 +57,7 @@ export function pixelId(): string | null {
 }
 
 function canSend(): boolean {
-  return active && window.location.pathname === PIXEL_ROUTE;
+  return active && PIXEL_ROUTES.includes(window.location.pathname);
 }
 
 function sendPageView(id: string): void {
@@ -134,6 +149,10 @@ export function trackVideo(): void {
 
   const send = () => sendNow((fbq, id) => fbq('trackSingleCustom', id, 'VideoPlay'));
   if (!send()) pending.push(send);
+}
+
+export function trackCalculator(placement: CalculatorPlacement): void {
+  sendNow((fbq, id) => fbq('trackSingleCustom', id, 'CalculatorClick', { placement }));
 }
 
 export function trackContact(): void {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import { StickyCtaBar } from './sticky-cta-bar';
 
@@ -80,5 +80,15 @@ describe('StickyCtaBar', () => {
 
     unmount();
     expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('reports its click through the optional callback', () => {
+    const onClick = vi.fn();
+    render(<StickyCtaBar heroId="hero" href="/calculadora" label="Calcular mi ganancia" onClick={onClick} />);
+    scroll({ isIntersecting: false, boundingClientRect: { top: -50 } as DOMRectReadOnly });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Calcular mi ganancia' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

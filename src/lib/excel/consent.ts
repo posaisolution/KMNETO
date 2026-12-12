@@ -1,4 +1,5 @@
-export const CONSENT_KEY = 'kmneto.excel.consent';
+// Versioned: a choice stored under an older key (e.g. the /excel-only one) is ignored.
+export const CONSENT_KEY = 'kmneto.consent.v2';
 
 export type Consent = 'accepted' | 'rejected';
 
