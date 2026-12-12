@@ -35,6 +35,13 @@ export const messages = {
       neto: 'Neto del día',
       porHora: 'Neto por hora',
       porKm: 'Neto por km',
+      badge: 'EJEMPLO · NO SON TUS CIFRAS',
+      netoValor: '$512.62',
+      porHoraValor: '$51.26',
+      porKmValor: '$2.85',
+      resumen: '10 hrs · 180 km · $1,400 ingreso',
+      margen: 'Margen 36.6%',
+      minimoPorHora: '$88.74/hr mínimo',
     },
     marquee: [
       'Gasolina',
