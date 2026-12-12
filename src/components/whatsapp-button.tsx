@@ -4,6 +4,8 @@ import { enlaceWhatsapp, normalizarNumero, whatsappHabilitado } from '@/lib/what
 type Props = {
   /** Picks the prefilled message and the offset (the Excel page has a sticky buy bar). */
   contexto: 'excel' | 'app';
+  /** Lift the button on mobile so it does not cover a sticky bottom bar. */
+  sobreBarra?: boolean;
 };
 
 const BASE =
@@ -21,7 +23,7 @@ const OFFSET = {
  * valid and NEXT_PUBLIC_WHATSAPP_ENABLED is not false/0. The vars are read through
  * literal `process.env.NEXT_PUBLIC_*` so Next inlines them. No tracking on click.
  */
-export function WhatsAppButton({ contexto }: Props) {
+export function WhatsAppButton({ contexto, sobreBarra = false }: Props) {
   const raw = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
   const habilitado = process.env.NEXT_PUBLIC_WHATSAPP_ENABLED;
   const numero = normalizarNumero(raw);
@@ -30,6 +32,7 @@ export function WhatsAppButton({ contexto }: Props) {
 
   const t = messages.whatsapp;
   const mensaje = contexto === 'excel' ? t.mensajeExcel : t.mensajeApp;
+  const offset = sobreBarra ? OFFSET.excel : OFFSET[contexto];
 
   return (
     <a
@@ -37,7 +40,7 @@ export function WhatsAppButton({ contexto }: Props) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t.ariaLabel}
-      className={`${BASE} ${OFFSET[contexto]}`}
+      className={`${BASE} ${offset}`}
     >
       <svg
         aria-hidden="true"

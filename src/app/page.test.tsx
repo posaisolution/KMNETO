@@ -40,6 +40,15 @@ describe('main landing sample card', () => {
   });
 });
 
+describe('main landing sticky bar', () => {
+  it('marks the hero as the element the bar waits for', () => {
+    const { container } = render(<Home />);
+
+    expect(container.querySelector('#hero')).not.toBeNull();
+    expect(container.querySelector('#hero h1')).not.toBeNull();
+  });
+});
+
 describe('main landing WhatsApp button', () => {
   it('shows the app-wording WhatsApp link when configured', () => {
     vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '525500000000');

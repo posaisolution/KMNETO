@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ExcelCta } from "@/components/excel/excel-cta";
+import { StickyCtaBar } from "@/components/sticky-cta-bar";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { messages } from "@/lib/i18n/messages";
 
@@ -144,7 +145,7 @@ export default function Home() {
       </header>
 
       <main className="relative z-10">
-        <section className="px-5 pb-10 pt-16 md:pt-24">
+        <section id="hero" className="px-5 pb-10 pt-16 md:pt-24">
           <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-2">
             <div className="reveal">
               <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-gain shadow-sm">
@@ -423,7 +424,8 @@ export default function Home() {
         </div>
       </footer>
 
-      <WhatsAppButton contexto="app" />
+      <StickyCtaBar heroId="hero" href="/calculadora" label={landing.ctaPrimary} />
+      <WhatsAppButton contexto="app" sobreBarra />
 
       <style jsx>{`
         details[open] .summary-chevron {
