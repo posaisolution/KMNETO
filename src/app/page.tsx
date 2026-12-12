@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ConsentBanner, ConsentSettings } from "@/components/excel/consent";
 import { ExcelCta } from "@/components/excel/excel-cta";
+import { MetaPixel } from "@/components/excel/meta-pixel";
+import { SectionViews } from "@/components/excel/section-views";
 import { StickyCtaBar } from "@/components/sticky-cta-bar";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { trackCalculator } from "@/lib/excel/pixel";
 import { messages } from "@/lib/i18n/messages";
+
+/** Element id -> section name sent to the pixel when it first comes on screen. */
+const MEASURED_SECTIONS = {
+  "que-es": "que-es",
+  "como-funciona": "como-funciona",
+  preguntas: "preguntas",
+  confianza: "confianza",
+} as const;
 
 export default function Home() {
   const { app, nav, landing } = messages;
@@ -51,6 +63,12 @@ export default function Home() {
   return (
     <div className="relative min-h-screen">
       <div className="aurora" aria-hidden="true" />
+      <MetaPixel />
+      <SectionViews sections={MEASURED_SECTIONS} />
+      {/* In the page flow (not floating), so it never covers the sticky bar or the WhatsApp button. */}
+      <div className="relative z-10">
+        <ConsentBanner />
+      </div>
 
       <header
         className={[
@@ -164,6 +182,7 @@ export default function Home() {
               <div className="mt-6 flex flex-col gap-2 sm:items-start">
                 <Link
                   href="/calculadora"
+                  onClick={() => trackCalculator("hero")}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-fg px-7 py-4 text-center font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-lg"
                 >
                   {landing.ctaPrimary}
@@ -343,7 +362,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="confianza-titulo" className="px-5 pb-12">
+        <section id="confianza" aria-labelledby="confianza-titulo" className="px-5 pb-12">
           <div className="reveal mx-auto max-w-xl rounded-3xl border border-line bg-surface p-6 shadow-sm">
             <h2 id="confianza-titulo" className="text-lg font-bold text-fg">
               {landing.trust.title}
@@ -375,6 +394,7 @@ export default function Home() {
                 <p className="mx-auto mt-4 max-w-lg text-slate-300">{landing.finalCta.description}</p>
                 <Link
                   href="/calculadora"
+                  onClick={() => trackCalculator("bottom")}
                   className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-4 font-bold text-fg shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-100"
                 >
                   {landing.finalCta.cta}
@@ -424,11 +444,17 @@ export default function Home() {
 
           <div className="mt-10 border-t border-line pt-6 text-xs text-dim">
             {landing.footer.copyright}
+            <ConsentSettings tone="onLight" />
           </div>
         </div>
       </footer>
 
-      <StickyCtaBar heroId="hero" href="/calculadora" label={landing.ctaPrimary} />
+      <StickyCtaBar
+        heroId="hero"
+        href="/calculadora"
+        label={landing.ctaPrimary}
+        onClick={() => trackCalculator("sticky")}
+      />
       <WhatsAppButton contexto="app" sobreBarra />
 
       <style jsx>{`

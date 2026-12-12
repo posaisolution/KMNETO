@@ -256,4 +256,53 @@ describe('Meta pixel', () => {
 
     expect(calls()).toHaveLength(sent);
   });
+
+  it.each(['hero', 'sticky', 'bottom'] as const)(
+    'sends CalculatorClick with only the %s placement on /',
+    async (placement) => {
+      window.history.replaceState(null, '', '/');
+      const pixel = await load();
+      pixel.startPixel();
+      document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+      pixel.trackCalculator(placement);
+
+      expect(calls().at(-1)).toEqual(['trackSingleCustom', ID, 'CalculatorClick', { placement }]);
+    },
+  );
+
+  it.each(['que-es', 'como-funciona', 'preguntas', 'confianza'] as const)(
+    'sends the landing section %s once, with only its name',
+    async (section) => {
+      window.history.replaceState(null, '', '/');
+      const pixel = await load();
+      pixel.startPixel();
+      document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+
+      pixel.trackSection(section);
+      pixel.trackSection(section);
+
+      expect(calls().filter((c) => c[2] === 'SectionView')).toEqual([
+        ['trackSingleCustom', ID, 'SectionView', { section }],
+      ]);
+    },
+  );
+
+  it('sends no CalculatorClick without consent, after stopping, or off the allow-list', async () => {
+    window.history.replaceState(null, '', '/');
+    const pixel = await load();
+    pixel.trackCalculator('hero');
+    expect(window.fbq).toBeUndefined();
+
+    pixel.startPixel();
+    document.querySelector(SCRIPT)!.dispatchEvent(new Event('load'));
+    pixel.stopPixel();
+    const sent = calls().length;
+    pixel.trackCalculator('hero');
+    window.history.replaceState(null, '', '/calculadora');
+    pixel.startPixel();
+    pixel.trackCalculator('sticky');
+
+    expect(calls()).toHaveLength(sent);
+  });
 });

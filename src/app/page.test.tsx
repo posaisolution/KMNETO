@@ -1,11 +1,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+
+import { CONSENT_KEY } from '@/lib/excel/consent';
+import { trackCalculator, trackSection } from '@/lib/excel/pixel';
+import { excelMessages } from '@/lib/i18n/excel';
 
 import Home from './page';
+
+vi.mock('@/lib/excel/pixel', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/excel/pixel')>()),
+  startPixel: vi.fn(),
+  stopPixel: vi.fn(),
+  trackCalculator: vi.fn(),
+  trackSection: vi.fn(),
+}));
 
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.mocked(trackCalculator).mockClear();
+  vi.mocked(trackSection).mockClear();
+  window.localStorage.clear();
 });
 
 describe('main landing trust block', () => {
@@ -95,5 +111,76 @@ describe('main landing WhatsApp button', () => {
     render(<Home />);
 
     expect(screen.queryByRole('link', { name: 'Escríbenos por WhatsApp' })).toBeNull();
+  });
+});
+
+describe('main landing measurement', () => {
+  const consent = excelMessages.consent;
+
+  it('shows no banner and no cookie control without a valid pixel id', () => {
+    vi.stubEnv('NEXT_PUBLIC_META_PIXEL_ID', '');
+    render(<Home />);
+
+    expect(screen.queryByRole('region', { name: consent.title })).toBeNull();
+    expect(screen.queryByRole('button', { name: consent.change })).toBeNull();
+  });
+
+  it('asks for consent in the page flow, before the header, and offers the settings in the footer', () => {
+    vi.stubEnv('NEXT_PUBLIC_META_PIXEL_ID', '1235899107142017');
+    const { container } = render(<Home />);
+
+    const banner = screen.getByRole('region', { name: consent.title });
+    expect(banner.className).not.toMatch(/\b(fixed|sticky|absolute)\b/);
+    expect(
+      banner.compareDocumentPosition(container.querySelector('header') as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      within(container.querySelector('footer') as HTMLElement).getByRole('button', {
+        name: consent.change,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['hero', () => within(document.querySelector('#hero') as HTMLElement).getByRole('link', { name: /Calcular mi ganancia/ })],
+    ['bottom', () => screen.getByRole('link', { name: 'Empezar a calcular' })],
+  ] as const)('reports the %s calculator button click with only its placement', (placement, find) => {
+    render(<Home />);
+
+    fireEvent.click(find());
+
+    expect(vi.mocked(trackCalculator).mock.calls).toEqual([[placement]]);
+  });
+
+  it('reports the four landing sections once accepted, with fixed labels', () => {
+    vi.stubEnv('NEXT_PUBLIC_META_PIXEL_ID', '1235899107142017');
+    window.localStorage.setItem(CONSENT_KEY, 'accepted');
+    const observers: { callback: (entries: unknown[]) => void; targets: Element[] }[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        private readonly targets: Element[] = [];
+        constructor(callback: (entries: unknown[]) => void) {
+          observers.push({ callback, targets: this.targets });
+        }
+        observe(element: Element) {
+          this.targets.push(element);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    render(<Home />);
+
+    act(() =>
+      observers.forEach(({ callback, targets }) =>
+        callback(targets.map((target) => ({ isIntersecting: true, target }))),
+      ),
+    );
+
+    expect(vi.mocked(trackSection).mock.calls.map(([name]) => name).sort()).toEqual(
+      ['como-funciona', 'confianza', 'preguntas', 'que-es'].sort(),
+    );
   });
 });

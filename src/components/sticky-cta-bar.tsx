@@ -8,13 +8,15 @@ type Props = {
   heroId: string;
   href: string;
   label: string;
+  /** Called when the link is clicked; the bar itself tracks nothing. */
+  onClick?: () => void;
 };
 
 /**
  * Mobile-only bar pinned to the bottom with one link. It appears once the hero is
- * scrolled past, so the primary action stays one tap away. No tracking.
+ * scrolled past, so the primary action stays one tap away.
  */
-export function StickyCtaBar({ heroId, href, label }: Props) {
+export function StickyCtaBar({ heroId, href, label, onClick }: Props) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export function StickyCtaBar({ heroId, href, label }: Props) {
     >
       <Link
         href={href}
+        onClick={onClick}
         className="flex min-h-12 w-full items-center justify-center rounded-xl bg-fg px-6 py-3 text-center font-bold text-white shadow-md"
       >
         {label}
