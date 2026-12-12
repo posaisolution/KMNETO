@@ -191,37 +191,42 @@ export default function Home() {
             </div>
 
             <div className="relative reveal" style={{ transitionDelay: "150ms" }}>
-              <div className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-slate-900/5 md:p-8">
+              <div
+                data-testid="sample-card"
+                className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-slate-900/5 md:p-8"
+              >
                 <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-muted">
-                  <span className="h-2 w-2 rounded-full bg-line-strong" />
+                  <span className="rounded-full border border-line-strong bg-surface-2 px-3 py-1 text-[11px] font-bold tracking-wide text-fg">
+                    {landing.sampleCard.badge}
+                  </span>
                   <span className="ml-auto font-mono text-xs text-dim">kmneto.app</span>
                 </div>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between rounded-xl bg-gain-soft p-4">
                     <span className="text-sm font-medium text-muted">{landing.sampleCard.neto}</span>
-                    <span className="text-xl font-bold tabular-nums text-gain">$512.62</span>
+                    <span className="text-xl font-bold tabular-nums text-gain">{landing.sampleCard.netoValor}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-xl border border-line bg-surface-2 p-3 text-center">
                       <p className="text-xs text-muted">{landing.sampleCard.porHora}</p>
-                      <p className="font-bold tabular-nums text-fg">$51.26</p>
+                      <p className="font-bold tabular-nums text-fg">{landing.sampleCard.porHoraValor}</p>
                     </div>
                     <div className="rounded-xl border border-line bg-surface-2 p-3 text-center">
                       <p className="text-xs text-muted">{landing.sampleCard.porKm}</p>
-                      <p className="font-bold tabular-nums text-fg">$2.85</p>
+                      <p className="font-bold tabular-nums text-fg">{landing.sampleCard.porKmValor}</p>
                     </div>
                   </div>
                   <div className="rounded-xl border border-dashed border-line-strong p-3 text-center text-sm text-dim">
-                    10 hrs · 180 km · $1,400 ingreso
+                    {landing.sampleCard.resumen}
                   </div>
                 </div>
 
                 <div className="float absolute -right-3 top-8 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-gain shadow-lg shadow-slate-900/10">
-                  <span className="mr-1">✓</span> Margen 36.6%
+                  <span className="mr-1">✓</span> {landing.sampleCard.margen}
                 </div>
                 <div className="float absolute -left-4 bottom-10 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-gas shadow-lg shadow-slate-900/10" style={{ animationDelay: "-2.4s" }}>
-                  <span className="mr-1">$</span> $88.74/hr mínimo
+                  <span className="mr-1">$</span> {landing.sampleCard.minimoPorHora}
                 </div>
               </div>
             </div>

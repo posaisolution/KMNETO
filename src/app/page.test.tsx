@@ -27,6 +27,19 @@ describe('main landing trust block', () => {
   });
 });
 
+describe('main landing sample card', () => {
+  it('labels the hero figures as an example, not the visitor numbers', () => {
+    render(<Home />);
+
+    const card = screen.getByTestId('sample-card');
+
+    expect(within(card).getByText('EJEMPLO · NO SON TUS CIFRAS')).toBeInTheDocument();
+    expect(within(card).getByText('$512.62')).toBeInTheDocument();
+    expect(within(card).getByText(/Margen 36\.6%/)).toBeInTheDocument();
+    expect(within(card).getByText(/\$88\.74\/hr mínimo/)).toBeInTheDocument();
+  });
+});
+
 describe('main landing WhatsApp button', () => {
   it('shows the app-wording WhatsApp link when configured', () => {
     vi.stubEnv('NEXT_PUBLIC_WHATSAPP_NUMBER', '525500000000');
